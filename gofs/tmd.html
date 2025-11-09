@@ -1,0 +1,2534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>DC/TMD Examination · OMFS Helper</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #f7f9fb;
+      --card-bg: #ffffff;
+      --border-soft: #dde3ec;
+      --accent: #1f6feb;
+      --accent-soft: #e3edff;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --radius-lg: 18px;
+      --radius-sm: 8px;
+      --shadow-soft: 0 10px 26px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #e3ecff 0, #f7f9fb 40%);
+      color: var(--text-main);
+    }
+    .app {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1.2rem 1.2rem 1.6rem;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.75rem;
+      margin-bottom: 1.1rem;
+      flex-wrap: wrap;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: 0.04em;
+    }
+    header span {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+      padding: 1rem 1.2rem 1.1rem;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      margin-bottom: 1rem;
+    }
+    .card-title {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--text-muted);
+      margin-bottom: 0.6rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .field {
+      display: grid;
+      grid-template-columns: minmax(120px, 220px) minmax(0, 1fr);
+      column-gap: 0.75rem;
+      font-size: 0.85rem;
+      padding: 0.35rem 0.1rem;
+      border-bottom: 1px dashed #e5e7eb;
+    }
+    .field:last-child {
+      border-bottom: none;
+    }
+    .field-label {
+      margin-top: 0.1rem;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+    .field-label small {
+      display: block;
+      font-size: 0.7rem;
+      color: #9ca3af;
+      margin-top: 0.1rem;
+    }
+    .inline-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+    .inline-columns {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 0.4rem;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: #f9fafb;
+      font-size: 0.75rem;
+      cursor: pointer;
+      padding: 0;
+      overflow: hidden;
+    }
+    .chip input {
+      display: none;
+    }
+    .chip span {
+      padding: 0.18rem 0.65rem;
+      white-space: nowrap;
+      color: var(--text-muted);
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+    .chip input:checked + span {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .chip.chip--ghost {
+      border-style: dashed;
+      background: transparent;
+    }
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    textarea {
+      width: 100%;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+      padding: 0.4rem 0.55rem;
+      font-size: 0.85rem;
+      font-family: inherit;
+      background: #f9fafb;
+      outline: none;
+      transition: border 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    input[type="date"]:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      background: #ffffff;
+      box-shadow: 0 0 0 1px rgba(31, 111, 235, 0.16);
+    }
+    textarea {
+      min-height: 70px;
+      resize: vertical;
+    }
+    .side-block {
+      border-radius: 12px;
+      border: 1px dashed #e5e7eb;
+      padding: 0.5rem 0.6rem 0.6rem;
+      background: #f9fafb;
+    }
+    .side-block h4 {
+      margin: 0 0 0.25rem;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #9ca3af;
+    }
+    .subsection-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #9ca3af;
+      margin: 0.45rem 0 0.2rem;
+    }
+    .small-note {
+      font-size: 0.72rem;
+      color: #9ca3af;
+      margin-top: 0.25rem;
+    }
+    .columns-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.5rem;
+    }
+    .triple-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.4rem;
+    }
+    .palpation-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      padding: 0.12rem 0.1rem;
+      border-bottom: 1px dashed #e5e7eb;
+    }
+    .palpation-row:last-child {
+      border-bottom: none;
+    }
+    .palpation-row span.label {
+      flex: 1.4;
+      color: var(--text-muted);
+    }
+    .palpation-row .inline-options {
+      flex: 1.6;
+      justify-content: flex-end;
+    }
+    .diagnosis-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.5rem 0.8rem;
+    }
+    .tmj-click-details {
+      margin-top: 0.25rem;
+      padding-top: 0.25rem;
+      border-top: 1px dashed #e5e7eb;
+    }
+    .tmj-click-details .inline-options {
+      margin-top: 0.15rem;
+    }
+    .hidden { display: none; }
+
+    .actions {
+      display: flex;
+      justify-content: flex-start;
+      gap: 0.6rem;
+      margin-top: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .btn {
+      border-radius: 999px;
+      border: 1px solid transparent;
+      padding: 0.4rem 0.9rem;
+      font-size: 0.8rem;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: background 0.15s ease, border 0.15s ease,
+        transform 0.06s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(31, 111, 235, 0.45);
+    }
+    .btn-primary:hover {
+      box-shadow: 0 8px 18px rgba(31, 111, 235, 0.55);
+      transform: translateY(-1px);
+    }
+    .btn-secondary {
+      background: #f3f4f6;
+      color: var(--text-muted);
+      border-color: #e5e7eb;
+    }
+    .btn-secondary:hover {
+      background: #e5e7eb;
+    }
+    .export-box {
+      width: 100%;
+      margin-top: 0.4rem;
+      border-radius: 10px;
+      border: 1px dashed #d1d5db;
+      background: #f9fafb;
+      padding: 0.45rem 0.55rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+        "Liberation Mono", "Courier New", monospace;
+      font-size: 0.78rem;
+      min-height: 140px;
+      resize: vertical;
+    }
+    .footer-note {
+      margin-top: 0.45rem;
+      font-size: 0.7rem;
+      color: #9ca3af;
+    }
+    @media (max-width: 720px) {
+      .app {
+        padding: 0.9rem;
+      }
+      .card {
+        padding: 0.85rem 0.9rem 0.9rem;
+      }
+      .field {
+        grid-template-columns: 1fr;
+        row-gap: 0.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>DC/TMD Examination</h1>
+      <span>Based on DC/TMD Examination Form (International, 2013; rev. 2017)</span>
+    </header>
+
+    <!-- Patient / examiner -->
+    <section class="card">
+      <div class="card-title">
+        <span>Patient &amp; Examiner</span>
+        <span class="pill">General</span>
+      </div>
+      <div class="field">
+        <div class="field-label">Patient name</div>
+        <div><input type="text" name="patientName" autocomplete="off" /></div>
+      </div>
+      <div class="field">
+        <div class="field-label">Examiner</div>
+        <div><input type="text" name="examinerName" autocomplete="off" /></div>
+      </div>
+      <div class="field">
+        <div class="field-label">
+          Date filled out
+          <small>Use calendar picker</small>
+        </div>
+        <div><input type="date" name="examDate" autocomplete="off" /></div>
+      </div>
+    </section>
+
+    <!-- 1a / 1b -->
+    <section class="card">
+      <div class="card-title">
+        <span>1. Symptoms · last 30 days</span>
+        <span class="pill">Pain &amp; headache</span>
+      </div>
+
+      <div class="field">
+        <div class="field-label">
+          1a. Location of pain
+          <small>Select all that apply for each side.</small>
+        </div>
+        <div class="columns-2">
+          <div class="side-block">
+            <h4>Right pain</h4>
+            <div class="inline-options">
+              <label class="chip">
+                <input type="checkbox" name="painRight" value="None" />
+                <span>None</span>
+              </label>
+              <label class="chip">
+                <input type="checkbox" name="painRight" value="Temporalis" />
+                <span>Temporalis</span>
+              </label>
+              <label class="chip">
+                <input type="checkbox" name="painRight" value="Masseter" />
+                <span>Masseter</span>
+              </label>
+              <label class="chip">
+                <input type="checkbox" name="painRight" value="TMJ" />
+                <span>TMJ</span>
+              </label>
+              <label class="chip">
+                <input type="checkbox" name="painRight" value="Other masticatory muscles" />
+                <span>Other masticatory muscles</span>
+              </label>
+              <label class="chip">
+                <input type="checkbox" name="painRight" value="Non-masticatory" />
+                <span>Non-masticatory</span>
+              </label>
+            </div>
+          </div>
+          <div class="side-block">
+            <h4>Left pain</h4>
+            <div class="inline-options">
+              <label class="chip">
+                <input type="checkbox" name="painLeft" value="None" />
+                <span>None</span>
+              </label>
+              <label class="chip">
+                <input type="checkbox" name="painLeft" value="Temporalis" />
+                <span>Temporalis</span>
+              </label>
+              <label class="chip">
+                <input type="checkbox" name="painLeft" value="Masseter" />
+                <span>Masseter</span>
+              </label>
+              <label class="chip">
+                <input type="checkbox" name="painLeft" value="TMJ" />
+                <span>TMJ</span>
+              </label>
+              <label class="chip">
+                <input type="checkbox" name="painLeft" value="Other masticatory muscles" />
+                <span>Other masticatory muscles</span>
+              </label>
+              <label class="chip">
+                <input type="checkbox" name="painLeft" value="Non-masticatory" />
+                <span>Non-masticatory</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">
+          1b. Location of headache
+          <small>Last 30 days, select all that apply.</small>
+        </div>
+        <div class="columns-2">
+          <div class="side-block">
+            <h4>Right side</h4>
+            <div class="inline-options">
+              <label class="chip">
+                <input type="checkbox" name="headacheRight" value="None" />
+                <span>None</span>
+              </label>
+              <label class="chip">
+                <input type="checkbox" name="headacheRight" value="Temporal" />
+                <span>Temporal</span>
+              </label>
+              <label class="chip">
+                <input type="checkbox" name="headacheRight" value="Other" />
+                <span>Other</span>
+              </label>
+            </div>
+          </div>
+          <div class="side-block">
+            <h4>Left side</h4>
+            <div class="inline-options">
+              <label class="chip">
+                <input type="checkbox" name="headacheLeft" value="None" />
+                <span>None</span>
+              </label>
+              <label class="chip">
+                <input type="checkbox" name="headacheLeft" value="Temporal" />
+                <span>Temporal</span>
+              </label>
+              <label class="chip">
+                <input type="checkbox" name="headacheLeft" value="Other" />
+                <span>Other</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2–5 occlusion & movements -->
+    <section class="card">
+      <div class="card-title">
+        <span>2–5. Occlusion &amp; mandibular movements</span>
+        <span class="pill">Incisal · Opening · Excursions</span>
+      </div>
+
+      <div class="field">
+        <div class="field-label">
+          2. Reference tooth
+          <small>Upper central incisor used as incisal reference.</small>
+        </div>
+        <div class="inline-options">
+          <label class="chip">
+            <input type="radio" name="referenceTooth" value="FDI 11" />
+            <span>FDI #11</span>
+          </label>
+          <label class="chip">
+            <input type="radio" name="referenceTooth" value="FDI 21" />
+            <span>FDI #21</span>
+          </label>
+          <label class="chip">
+            <input type="radio" name="referenceTooth" value="Other" />
+            <span>Other</span>
+          </label>
+          <input
+            type="text"
+            name="referenceToothOther"
+            placeholder="If other, specify tooth"
+            style="max-width: 220px; margin-left: 0.3rem;"
+          />
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">
+          Vertical incisal overlap
+          <small>Overbite in mm (negative for open bite).</small>
+        </div>
+        <div>
+          <input type="text" name="verticalOverlap" placeholder="mm" />
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">
+          Horizontal incisal overjet
+          <small>Overjet in mm (negative for crossbite).</small>
+        </div>
+        <div>
+          <input type="text" name="horizontalOverjet" placeholder="mm (use - if negative)" />
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">
+          Midline deviation
+          <small>Measured at incisal edges.</small>
+        </div>
+        <div class="inline-options">
+          <input
+            type="text"
+            name="midlineDeviationMm"
+            placeholder="mm"
+            style="max-width: 90px; margin-right: 0.35rem;"
+          />
+          <label class="chip">
+            <input type="radio" name="midlineDirection" value="Right" />
+            <span>Right</span>
+          </label>
+          <label class="chip">
+            <input type="radio" name="midlineDirection" value="Left" />
+            <span>Left</span>
+          </label>
+          <label class="chip">
+            <input type="radio" name="midlineDirection" value="N/A" />
+            <span>N/A</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">
+          3. Opening pattern
+          <small>Supplemental; select all that apply.</small>
+        </div>
+        <div class="inline-options">
+          <label class="chip">
+            <input type="checkbox" name="openingPattern" value="Straight" />
+            <span>Straight</span>
+          </label>
+          <label class="chip">
+            <input type="checkbox" name="openingPattern" value="Corrected deviation" />
+            <span>Corrected deviation</span>
+          </label>
+          <label class="chip">
+            <input type="checkbox" name="openingPattern" value="Uncorrected deviation right" />
+            <span>Uncorrected deviation · Right</span>
+          </label>
+          <label class="chip">
+            <input type="checkbox" name="openingPattern" value="Uncorrected deviation left" />
+            <span>Uncorrected deviation · Left</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 4. Opening movements + dynamic pain tables -->
+      <div class="field">
+        <div class="field-label">
+          4. Opening movements
+          <small>Interincisal distance from maximum intercuspation.</small>
+        </div>
+        <div>
+          <div class="inline-columns">
+            <div>
+              <div class="subsection-label">A. Pain-free opening</div>
+              <input type="text" name="painFreeOpening" placeholder="mm" />
+            </div>
+            <div>
+              <div class="subsection-label">B. Maximum unassisted opening</div>
+              <input type="text" name="maxUnassistedOpening" placeholder="mm" />
+            </div>
+            <div>
+              <div class="subsection-label">C. Maximum assisted opening</div>
+              <input type="text" name="maxAssistedOpening" placeholder="mm" />
+            </div>
+            <div>
+              <div class="subsection-label">D. Terminated?</div>
+              <div class="inline-options">
+                <label class="chip">
+                  <input type="radio" name="openingTerminated" value="No" />
+                  <span>No</span>
+                </label>
+                <label class="chip">
+                  <input type="radio" name="openingTerminated" value="Yes (pain/limit)" />
+                  <span>Yes (pain/limit)</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pain during maximum unassisted opening -->
+          <div id="openUnassistedPainBlock" class="hidden">
+            <div class="subsection-label" style="margin-top:0.6rem;">
+              Pain during maximum unassisted opening
+            </div>
+            <div class="columns-2">
+              <!-- Right side -->
+              <div class="side-block">
+                <h4>Right side</h4>
+                <div class="palpation-row">
+                  <span class="label">Temporalis</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="openUA_R_TemporalisPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="openUA_R_TemporalisFamPain" /><span>Familiar pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="openUA_R_TemporalisFamHead" /><span>Familiar headache</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">Masseter</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="openUA_R_MasseterPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="openUA_R_MasseterFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">TMJ</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="openUA_R_TmjPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="openUA_R_TmjFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">Other masticatory muscles</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="openUA_R_OtherMastPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="openUA_R_OtherMastFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">Non-masticatory muscles</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="openUA_R_NonMastPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="openUA_R_NonMastFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+              </div>
+              <!-- Left side -->
+              <div class="side-block">
+                <h4>Left side</h4>
+                <div class="palpation-row">
+                  <span class="label">Temporalis</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="openUA_L_TemporalisPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="openUA_L_TemporalisFamPain" /><span>Familiar pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="openUA_L_TemporalisFamHead" /><span>Familiar headache</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">Masseter</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="openUA_L_MasseterPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="openUA_L_MasseterFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">TMJ</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="openUA_L_TmjPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="openUA_L_TmjFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">Other masticatory muscles</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="openUA_L_OtherMastPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="openUA_L_OtherMastFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">Non-masticatory muscles</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="openUA_L_NonMastPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="openUA_L_NonMastFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pain during maximum assisted opening -->
+          <div id="openAssistedPainBlock" class="hidden">
+            <div class="subsection-label" style="margin-top:0.6rem;">
+              Pain during maximum assisted opening
+            </div>
+            <div class="columns-2">
+              <!-- Right side -->
+              <div class="side-block">
+                <h4>Right side</h4>
+                <div class="palpation-row">
+                  <span class="label">Temporalis</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="openA_R_TemporalisPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="openA_R_TemporalisFamPain" /><span>Familiar pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="openA_R_TemporalisFamHead" /><span>Familiar headache</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">Masseter</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="openA_R_MasseterPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="openA_R_MasseterFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">TMJ</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="openA_R_TmjPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="openA_R_TmjFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">Other masticatory muscles</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="openA_R_OtherMastPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="openA_R_OtherMastFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">Non-masticatory muscles</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="openA_R_NonMastPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="openA_R_NonMastFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+              </div>
+              <!-- Left side -->
+              <div class="side-block">
+                <h4>Left side</h4>
+                <div class="palpation-row">
+                  <span class="label">Temporalis</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="openA_L_TemporalisPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="openA_L_TemporalisFamPain" /><span>Familiar pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="openA_L_TemporalisFamHead" /><span>Familiar headache</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">Masseter</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="openA_L_MasseterPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="openA_L_MasseterFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">TMJ</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="openA_L_TmjPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="openA_L_TmjFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">Other masticatory muscles</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="openA_L_OtherMastPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="openA_L_OtherMastFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">Non-masticatory muscles</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="openA_L_NonMastPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="openA_L_NonMastFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- 5. Lateral & protrusive + dynamic pain tables -->
+      <div class="field">
+        <div class="field-label">
+          5. Lateral &amp; protrusive movements
+          <small>Excursions from maximum intercuspation. If negative, use “-” sign.</small>
+        </div>
+        <div>
+          <div class="inline-columns">
+            <div>
+              <div class="subsection-label">A. Right lateral</div>
+              <input type="text" name="rightLateral" placeholder="mm (use - if negative)" />
+            </div>
+            <div>
+              <div class="subsection-label">B. Left lateral</div>
+              <input type="text" name="leftLateral" placeholder="mm (use - if negative)" />
+            </div>
+            <div>
+              <div class="subsection-label">C. Protrusion</div>
+              <input type="text" name="protrusion" placeholder="mm (use - if negative)" />
+            </div>
+          </div>
+
+          <!-- Pain during right lateral -->
+          <div id="latRightPainBlock" class="hidden">
+            <div class="subsection-label" style="margin-top:0.6rem;">
+              Pain during right lateral movement
+            </div>
+            <div class="columns-2">
+              <!-- Right side pain -->
+              <div class="side-block">
+                <h4>Right side</h4>
+                <div class="palpation-row">
+                  <span class="label">Temporalis</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="latR_R_TemporalisPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="latR_R_TemporalisFamPain" /><span>Familiar pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="latR_R_TemporalisFamHead" /><span>Familiar headache</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">Masseter</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="latR_R_MasseterPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="latR_R_MasseterFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">TMJ</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="latR_R_TmjPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="latR_R_TmjFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">Other masticatory muscles</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="latR_R_OtherMastPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="latR_R_OtherMastFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">Non-masticatory muscles</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="latR_R_NonMastPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="latR_R_NonMastFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+              </div>
+              <!-- Left side pain -->
+              <div class="side-block">
+                <h4>Left side</h4>
+                <div class="palpation-row">
+                  <span class="label">Temporalis</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="latR_L_TemporalisPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="latR_L_TemporalisFamPain" /><span>Familiar pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="latR_L_TemporalisFamHead" /><span>Familiar headache</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">Masseter</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="latR_L_MasseterPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="latR_L_MasseterFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">TMJ</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="latR_L_TmjPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="latR_L_TmjFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">Other masticatory muscles</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="latR_L_OtherMastPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="latR_L_OtherMastFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">Non-masticatory muscles</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="latR_L_NonMastPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="latR_L_NonMastFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pain during left lateral -->
+          <div id="latLeftPainBlock" class="hidden">
+            <div class="subsection-label" style="margin-top:0.6rem;">
+              Pain during left lateral movement
+            </div>
+            <div class="columns-2">
+              <!-- Right side pain -->
+              <div class="side-block">
+                <h4>Right side</h4>
+                <div class="palpation-row">
+                  <span class="label">Temporalis</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="latL_R_TemporalisPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="latL_R_TemporalisFamPain" /><span>Familiar pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="latL_R_TemporalisFamHead" /><span>Familiar headache</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">Masseter</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="latL_R_MasseterPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="latL_R_MasseterFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">TMJ</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="latL_R_TmjPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="latL_R_TmjFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">Other masticatory muscles</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="latL_R_OtherMastPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="latL_R_OtherMastFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">Non-masticatory muscles</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="latL_R_NonMastPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="latL_R_NonMastFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+              </div>
+              <!-- Left side pain -->
+              <div class="side-block">
+                <h4>Left side</h4>
+                <div class="palpation-row">
+                  <span class="label">Temporalis</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="latL_L_TemporalisPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="latL_L_TemporalisFamPain" /><span>Familiar pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="latL_L_TemporalisFamHead" /><span>Familiar headache</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">Masseter</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="latL_L_MasseterPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="latL_L_MasseterFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">TMJ</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="latL_L_TmjPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="latL_L_TmjFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">Other masticatory muscles</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="latL_L_OtherMastPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="latL_L_OtherMastFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">Non-masticatory muscles</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="latL_L_NonMastPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="latL_L_NonMastFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pain during protrusive -->
+          <div id="protrusivePainBlock" class="hidden">
+            <div class="subsection-label" style="margin-top:0.6rem;">
+              Pain during protrusive movement
+            </div>
+            <div class="columns-2">
+              <!-- Right side pain -->
+              <div class="side-block">
+                <h4>Right side</h4>
+                <div class="palpation-row">
+                  <span class="label">Temporalis</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="protr_R_TemporalisPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="protr_R_TemporalisFamPain" /><span>Familiar pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="protr_R_TemporalisFamHead" /><span>Familiar headache</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">Masseter</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="protr_R_MasseterPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="protr_R_MasseterFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">TMJ</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="protr_R_TmjPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="protr_R_TmjFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">Other masticatory muscles</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="protr_R_OtherMastPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="protr_R_OtherMastFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">Non-masticatory muscles</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="protr_R_NonMastPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="protr_R_NonMastFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+              </div>
+              <!-- Left side pain -->
+              <div class="side-block">
+                <h4>Left side</h4>
+                <div class="palpation-row">
+                  <span class="label">Temporalis</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="protr_L_TemporalisPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="protr_L_TemporalisFamPain" /><span>Familiar pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="protr_L_TemporalisFamHead" /><span>Familiar headache</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">Masseter</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="protr_L_MasseterPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="protr_L_MasseterFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">TMJ</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="protr_L_TmjPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="protr_L_TmjFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">Other masticatory muscles</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="protr_L_OtherMastPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="protr_L_OtherMastFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+                <div class="palpation-row">
+                  <span class="label">Non-masticatory muscles</span>
+                  <div class="inline-options">
+                    <label class="chip chip--ghost"><input type="checkbox" name="protr_L_NonMastPain" /><span>Pain</span></label>
+                    <label class="chip chip--ghost"><input type="checkbox" name="protr_L_NonMastFamPain" /><span>Familiar pain</span></label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 6–8 TMJ noises & locking -->
+    <section class="card">
+      <div class="card-title">
+        <span>6–8. TMJ noises &amp; locking</span>
+        <span class="pill">Joint sounds · opening · excursions</span>
+      </div>
+
+      <!-- 6. Opening / closing noises -->
+      <div class="field">
+        <div class="field-label">
+          6. TMJ noises – opening / closing
+          <small>Examiner-recorded + patient-reported clicks/crepitus.</small>
+        </div>
+        <div class="columns-2">
+          <div class="side-block">
+            <h4>Right TMJ</h4>
+            <div class="subsection-label">Examiner</div>
+            <div class="inline-options">
+              <label class="chip">
+                <input type="checkbox" name="tmjRightExamClickOpen" />
+                <span>Click · open</span>
+              </label>
+              <label class="chip">
+                <input type="checkbox" name="tmjRightExamClickClose" />
+                <span>Click · close</span>
+              </label>
+              <label class="chip">
+                <input type="checkbox" name="tmjRightExamCrepOpen" />
+                <span>Crepitus · open</span>
+              </label>
+              <label class="chip">
+                <input type="checkbox" name="tmjRightExamCrepClose" />
+                <span>Crepitus · close</span>
+              </label>
+            </div>
+
+            <div class="subsection-label">Patient report</div>
+            <div class="inline-options">
+              <label class="chip">
+                <input type="checkbox" id="tmjRightPatientClick" />
+                <span>Patient reported click</span>
+              </label>
+              <label class="chip">
+                <input type="checkbox" name="tmjRightPatientCrepitus" />
+                <span>Patient reported crepitus</span>
+              </label>
+            </div>
+
+            <div id="tmjRightClickDetails" class="tmj-click-details hidden">
+              <div class="subsection-label">If patient reported click</div>
+              <div class="inline-options">
+                <label class="chip chip--ghost">
+                  <input type="checkbox" name="tmjRightClickPain" />
+                  <span>Pain with click</span>
+                </label>
+                <label class="chip chip--ghost">
+                  <input type="checkbox" name="tmjRightClickFamiliar" />
+                  <span>Familiar pain</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="side-block">
+            <h4>Left TMJ</h4>
+            <div class="subsection-label">Examiner</div>
+            <div class="inline-options">
+              <label class="chip">
+                <input type="checkbox" name="tmjLeftExamClickOpen" />
+                <span>Click · open</span>
+              </label>
+              <label class="chip">
+                <input type="checkbox" name="tmjLeftExamClickClose" />
+                <span>Click · close</span>
+              </label>
+              <label class="chip">
+                <input type="checkbox" name="tmjLeftExamCrepOpen" />
+                <span>Crepitus · open</span>
+              </label>
+              <label class="chip">
+                <input type="checkbox" name="tmjLeftExamCrepClose" />
+                <span>Crepitus · close</span>
+              </label>
+            </div>
+
+            <div class="subsection-label">Patient report</div>
+            <div class="inline-options">
+              <label class="chip">
+                <input type="checkbox" id="tmjLeftPatientClick" />
+                <span>Patient reported click</span>
+              </label>
+              <label class="chip">
+                <input type="checkbox" name="tmjLeftPatientCrepitus" />
+                <span>Patient reported crepitus</span>
+              </label>
+            </div>
+
+            <div id="tmjLeftClickDetails" class="tmj-click-details hidden">
+              <div class="subsection-label">If patient reported click</div>
+              <div class="inline-options">
+                <label class="chip chip--ghost">
+                  <input type="checkbox" name="tmjLeftClickPain" />
+                  <span>Pain with click</span>
+                </label>
+                <label class="chip chip--ghost">
+                  <input type="checkbox" name="tmjLeftClickFamiliar" />
+                  <span>Familiar pain</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. TMJ noises during lateral & protrusive -->
+      <div class="field">
+        <div class="field-label">
+          7. TMJ noises – lateral &amp; protrusive
+          <small>During right/left lateral and protrusive movements.</small>
+        </div>
+        <div class="columns-2">
+          <div class="side-block">
+            <h4>Right TMJ</h4>
+            <div class="subsection-label">Examiner</div>
+            <div class="inline-options">
+              <label class="chip">
+                <input type="checkbox" name="tmjRightLatExamClick" />
+                <span>Click</span>
+              </label>
+              <label class="chip">
+                <input type="checkbox" name="tmjRightLatExamCrep" />
+                <span>Crepitus</span>
+              </label>
+            </div>
+
+            <div class="subsection-label">Patient report</div>
+            <div class="inline-options">
+              <label class="chip">
+                <input type="checkbox" id="tmjRightLatPatientClick" />
+                <span>Patient reported click</span>
+              </label>
+              <label class="chip">
+                <input type="checkbox" name="tmjRightLatPatientCrep" />
+                <span>Patient reported crepitus</span>
+              </label>
+            </div>
+            <div id="tmjRightLatClickDetails" class="tmj-click-details hidden">
+              <div class="subsection-label">If patient reported click</div>
+              <div class="inline-options">
+                <label class="chip chip--ghost">
+                  <input type="checkbox" name="tmjRightLatClickPain" />
+                  <span>Pain with click</span>
+                </label>
+                <label class="chip chip--ghost">
+                  <input type="checkbox" name="tmjRightLatClickFamiliar" />
+                  <span>Familiar pain</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="side-block">
+            <h4>Left TMJ</h4>
+            <div class="subsection-label">Examiner</div>
+            <div class="inline-options">
+              <label class="chip">
+                <input type="checkbox" name="tmjLeftLatExamClick" />
+                <span>Click</span>
+              </label>
+              <label class="chip">
+                <input type="checkbox" name="tmjLeftLatExamCrep" />
+                <span>Crepitus</span>
+              </label>
+            </div>
+
+            <div class="subsection-label">Patient report</div>
+            <div class="inline-options">
+              <label class="chip">
+                <input type="checkbox" id="tmjLeftLatPatientClick" />
+                <span>Patient reported click</span>
+              </label>
+              <label class="chip">
+                <input type="checkbox" name="tmjLeftLatPatientCrep" />
+                <span>Patient reported crepitus</span>
+              </label>
+            </div>
+            <div id="tmjLeftLatClickDetails" class="tmj-click-details hidden">
+              <div class="subsection-label">If patient reported click</div>
+              <div class="inline-options">
+                <label class="chip chip--ghost">
+                  <input type="checkbox" name="tmjLeftLatClickPain" />
+                  <span>Pain with click</span>
+                </label>
+                <label class="chip chip--ghost">
+                  <input type="checkbox" name="tmjLeftLatClickFamiliar" />
+                  <span>Familiar pain</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8. Joint locking / reduction -->
+      <div class="field">
+        <div class="field-label">
+          8. Joint locking &amp; reduction
+          <small>Record presence of locking and how it was reduced, by side and position.</small>
+        </div>
+        <div class="columns-2">
+          <div class="side-block">
+            <h4>Right TMJ</h4>
+            <div class="subsection-label">While opening</div>
+            <div class="inline-options">
+              <label class="chip chip--ghost">
+                <input type="checkbox" name="lockRightOpenLock" />
+                <span>Locking</span>
+              </label>
+              <label class="chip chip--ghost">
+                <input type="checkbox" name="lockRightOpenSelf" />
+                <span>Patient self-reduced</span>
+              </label>
+              <label class="chip chip--ghost">
+                <input type="checkbox" name="lockRightOpenAssist" />
+                <span>Examiner-assisted reduced</span>
+              </label>
+            </div>
+            <div class="subsection-label">Wide open position</div>
+            <div class="inline-options">
+              <label class="chip chip--ghost">
+                <input type="checkbox" name="lockRightWideLock" />
+                <span>Locking</span>
+              </label>
+              <label class="chip chip--ghost">
+                <input type="checkbox" name="lockRightWideSelf" />
+                <span>Patient self-reduced</span>
+              </label>
+              <label class="chip chip--ghost">
+                <input type="checkbox" name="lockRightWideAssist" />
+                <span>Examiner-assisted reduced</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="side-block">
+            <h4>Left TMJ</h4>
+            <div class="subsection-label">While opening</div>
+            <div class="inline-options">
+              <label class="chip chip--ghost">
+                <input type="checkbox" name="lockLeftOpenLock" />
+                <span>Locking</span>
+              </label>
+              <label class="chip chip--ghost">
+                <input type="checkbox" name="lockLeftOpenSelf" />
+                <span>Patient self-reduced</span>
+              </label>
+              <label class="chip chip--ghost">
+                <input type="checkbox" name="lockLeftOpenAssist" />
+                <span>Examiner-assisted reduced</span>
+              </label>
+            </div>
+            <div class="subsection-label">Wide open position</div>
+            <div class="inline-options">
+              <label class="chip chip--ghost">
+                <input type="checkbox" name="lockLeftWideLock" />
+                <span>Locking</span>
+              </label>
+              <label class="chip chip--ghost">
+                <input type="checkbox" name="lockLeftWideSelf" />
+                <span>Patient self-reduced</span>
+              </label>
+              <label class="chip chip--ghost">
+                <input type="checkbox" name="lockLeftWideAssist" />
+                <span>Examiner-assisted reduced</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9–10 Palpation -->
+    <section class="card">
+      <div class="card-title">
+        <span>9–10. Muscle &amp; TMJ pain with palpation</span>
+        <span class="pill">Temporalis · masseter · TMJ · supplemental</span>
+      </div>
+
+      <div class="field">
+        <div class="field-label">
+          9. Muscle &amp; TMJ pain with palpation
+          <small>Standardized pressure: muscles 1 kg; TMJ lateral pole 0.5 kg; around lateral pole 1 kg.</small>
+        </div>
+        <div class="triple-grid">
+          <!-- Right muscles -->
+          <div>
+            <div class="subsection-label">Right side muscles (1 kg)</div>
+            <!-- Temporalis -->
+            <div class="palpation-row">
+              <span class="label">Temporalis (posterior)</span>
+              <div class="inline-options">
+                <label class="chip chip--ghost"><input type="checkbox" name="palpRTempPostPain" /><span>Pain</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpRTempPostFam" /><span>Familiar</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpRTempPostHead" /><span>Headache</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpRTempPostRef" /><span>Referred</span></label>
+              </div>
+            </div>
+            <div class="palpation-row">
+              <span class="label">Temporalis (middle)</span>
+              <div class="inline-options">
+                <label class="chip chip--ghost"><input type="checkbox" name="palpRTempMidPain" /><span>Pain</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpRTempMidFam" /><span>Familiar</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpRTempMidHead" /><span>Headache</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpRTempMidRef" /><span>Referred</span></label>
+              </div>
+            </div>
+            <div class="palpation-row">
+              <span class="label">Temporalis (anterior)</span>
+              <div class="inline-options">
+                <label class="chip chip--ghost"><input type="checkbox" name="palpRTempAntPain" /><span>Pain</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpRTempAntFam" /><span>Familiar</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpRTempAntHead" /><span>Headache</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpRTempAntRef" /><span>Referred</span></label>
+              </div>
+            </div>
+            <!-- Masseter -->
+            <div class="palpation-row">
+              <span class="label">Masseter (origin)</span>
+              <div class="inline-options">
+                <label class="chip chip--ghost"><input type="checkbox" name="palpRMasOrigPain" /><span>Pain</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpRMasOrigFam" /><span>Familiar</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpRMasOrigRef" /><span>Referred</span></label>
+              </div>
+            </div>
+            <div class="palpation-row">
+              <span class="label">Masseter (body)</span>
+              <div class="inline-options">
+                <label class="chip chip--ghost"><input type="checkbox" name="palpRMasBodyPain" /><span>Pain</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpRMasBodyFam" /><span>Familiar</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpRMasBodyRef" /><span>Referred</span></label>
+              </div>
+            </div>
+            <div class="palpation-row">
+              <span class="label">Masseter (insertion)</span>
+              <div class="inline-options">
+                <label class="chip chip--ghost"><input type="checkbox" name="palpRMasInsPain" /><span>Pain</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpRMasInsFam" /><span>Familiar</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpRMasInsRef" /><span>Referred</span></label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Left muscles -->
+          <div>
+            <div class="subsection-label">Left side muscles (1 kg)</div>
+            <div class="palpation-row">
+              <span class="label">Temporalis (posterior)</span>
+              <div class="inline-options">
+                <label class="chip chip--ghost"><input type="checkbox" name="palpLTempPostPain" /><span>Pain</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpLTempPostFam" /><span>Familiar</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpLTempPostHead" /><span>Headache</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpLTempPostRef" /><span>Referred</span></label>
+              </div>
+            </div>
+            <div class="palpation-row">
+              <span class="label">Temporalis (middle)</span>
+              <div class="inline-options">
+                <label class="chip chip--ghost"><input type="checkbox" name="palpLTempMidPain" /><span>Pain</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpLTempMidFam" /><span>Familiar</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpLTempMidHead" /><span>Headache</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpLTempMidRef" /><span>Referred</span></label>
+              </div>
+            </div>
+            <div class="palpation-row">
+              <span class="label">Temporalis (anterior)</span>
+              <div class="inline-options">
+                <label class="chip chip--ghost"><input type="checkbox" name="palpLTempAntPain" /><span>Pain</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpLTempAntFam" /><span>Familiar</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpLTempAntHead" /><span>Headache</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpLTempAntRef" /><span>Referred</span></label>
+              </div>
+            </div>
+            <div class="palpation-row">
+              <span class="label">Masseter (origin)</span>
+              <div class="inline-options">
+                <label class="chip chip--ghost"><input type="checkbox" name="palpLMasOrigPain" /><span>Pain</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpLMasOrigFam" /><span>Familiar</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpLMasOrigRef" /><span>Referred</span></label>
+              </div>
+            </div>
+            <div class="palpation-row">
+              <span class="label">Masseter (body)</span>
+              <div class="inline-options">
+                <label class="chip chip--ghost"><input type="checkbox" name="palpLMasBodyPain" /><span>Pain</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpLMasBodyFam" /><span>Familiar</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpLMasBodyRef" /><span>Referred</span></label>
+              </div>
+            </div>
+            <div class="palpation-row">
+              <span class="label">Masseter (insertion)</span>
+              <div class="inline-options">
+                <label class="chip chip--ghost"><input type="checkbox" name="palpLMasInsPain" /><span>Pain</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpLMasInsFam" /><span>Familiar</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpLMasInsRef" /><span>Referred</span></label>
+              </div>
+            </div>
+          </div>
+
+          <!-- TMJ split R/L -->
+          <div>
+            <div class="subsection-label">TMJ palpation</div>
+            <div class="side-block" style="margin-bottom:0.4rem;">
+              <h4>Right TMJ</h4>
+              <div class="palpation-row">
+                <span class="label">Lateral pole (0.5 kg)</span>
+                <div class="inline-options">
+                  <label class="chip chip--ghost"><input type="checkbox" name="palpRTmjLatPain" /><span>Pain</span></label>
+                  <label class="chip chip--ghost"><input type="checkbox" name="palpRTmjLatFam" /><span>Familiar</span></label>
+                  <label class="chip chip--ghost"><input type="checkbox" name="palpRTmjLatRef" /><span>Referred</span></label>
+                </div>
+              </div>
+              <div class="palpation-row">
+                <span class="label">Around lateral pole (1 kg)</span>
+                <div class="inline-options">
+                  <label class="chip chip--ghost"><input type="checkbox" name="palpRTmjAroundPain" /><span>Pain</span></label>
+                  <label class="chip chip--ghost"><input type="checkbox" name="palpRTmjAroundFam" /><span>Familiar</span></label>
+                  <label class="chip chip--ghost"><input type="checkbox" name="palpRTmjAroundRef" /><span>Referred</span></label>
+                </div>
+              </div>
+            </div>
+            <div class="side-block">
+              <h4>Left TMJ</h4>
+              <div class="palpation-row">
+                <span class="label">Lateral pole (0.5 kg)</span>
+                <div class="inline-options">
+                  <label class="chip chip--ghost"><input type="checkbox" name="palpLTmjLatPain" /><span>Pain</span></label>
+                  <label class="chip chip--ghost"><input type="checkbox" name="palpLTmjLatFam" /><span>Familiar</span></label>
+                  <label class="chip chip--ghost"><input type="checkbox" name="palpLTmjLatRef" /><span>Referred</span></label>
+                </div>
+              </div>
+              <div class="palpation-row">
+                <span class="label">Around lateral pole (1 kg)</span>
+                <div class="inline-options">
+                  <label class="chip chip--ghost"><input type="checkbox" name="palpLTmjAroundPain" /><span>Pain</span></label>
+                  <label class="chip chip--ghost"><input type="checkbox" name="palpLTmjAroundFam" /><span>Familiar</span></label>
+                  <label class="chip chip--ghost"><input type="checkbox" name="palpLTmjAroundRef" /><span>Referred</span></label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10. Supplemental muscle pain -->
+      <div class="field">
+        <div class="field-label">
+          10. Supplemental muscle pain with palpation (0.5 kg)
+          <small>Posterior mandibular, submandibular, lateral pterygoid area, temporalis tendon.</small>
+        </div>
+        <div class="triple-grid">
+          <div>
+            <div class="subsection-label">Right side</div>
+            <div class="palpation-row">
+              <span class="label">Posterior mandibular region</span>
+              <div class="inline-options">
+                <label class="chip chip--ghost"><input type="checkbox" name="palpRPostMandPain" /><span>Pain</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpRPostMandFam" /><span>Familiar</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpRPostMandRef" /><span>Referred</span></label>
+              </div>
+            </div>
+            <div class="palpation-row">
+              <span class="label">Submandibular region</span>
+              <div class="inline-options">
+                <label class="chip chip--ghost"><input type="checkbox" name="palpRSubMandPain" /><span>Pain</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpRSubMandFam" /><span>Familiar</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpRSubMandRef" /><span>Referred</span></label>
+              </div>
+            </div>
+            <div class="palpation-row">
+              <span class="label">Lateral pterygoid area</span>
+              <div class="inline-options">
+                <label class="chip chip--ghost"><input type="checkbox" name="palpRLatPteryPain" /><span>Pain</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpRLatPteryFam" /><span>Familiar</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpRLatPteryRef" /><span>Referred</span></label>
+              </div>
+            </div>
+            <div class="palpation-row">
+              <span class="label">Temporalis tendon</span>
+              <div class="inline-options">
+                <label class="chip chip--ghost"><input type="checkbox" name="palpRTempTendonPain" /><span>Pain</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpRTempTendonFam" /><span>Familiar</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpRTempTendonRef" /><span>Referred</span></label>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="subsection-label">Left side</div>
+            <div class="palpation-row">
+              <span class="label">Posterior mandibular region</span>
+              <div class="inline-options">
+                <label class="chip chip--ghost"><input type="checkbox" name="palpLPostMandPain" /><span>Pain</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpLPostMandFam" /><span>Familiar</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpLPostMandRef" /><span>Referred</span></label>
+              </div>
+            </div>
+            <div class="palpation-row">
+              <span class="label">Submandibular region</span>
+              <div class="inline-options">
+                <label class="chip chip--ghost"><input type="checkbox" name="palpLSubMandPain" /><span>Pain</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpLSubMandFam" /><span>Familiar</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpLSubMandRef" /><span>Referred</span></label>
+              </div>
+            </div>
+            <div class="palpation-row">
+              <span class="label">Lateral pterygoid area</span>
+              <div class="inline-options">
+                <label class="chip chip--ghost"><input type="checkbox" name="palpLLatPteryPain" /><span>Pain</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpLLatPteryFam" /><span>Familiar</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpLLatPteryRef" /><span>Referred</span></label>
+              </div>
+            </div>
+            <div class="palpation-row">
+              <span class="label">Temporalis tendon</span>
+              <div class="inline-options">
+                <label class="chip chip--ghost"><input type="checkbox" name="palpLTempTendonPain" /><span>Pain</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpLTempTendonFam" /><span>Familiar</span></label>
+                <label class="chip chip--ghost"><input type="checkbox" name="palpLTempTendonRef" /><span>Referred</span></label>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="subsection-label">Notes</div>
+            <textarea name="palpationNotes" placeholder="Additional palpation findings, patterns, or comments."></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11–12 diagnoses & comments -->
+    <section class="card">
+      <div class="card-title">
+        <span>11–12. Diagnoses &amp; comments</span>
+        <span class="pill">DC/TMD Axis I</span>
+      </div>
+
+      <div class="field">
+        <div class="field-label">
+          11. Pain disorders
+          <small>Select all that apply.</small>
+        </div>
+        <div class="inline-options">
+          <label class="chip">
+            <input type="checkbox" name="painDx" value="None" />
+            <span>None</span>
+          </label>
+          <label class="chip">
+            <input type="checkbox" name="painDx" value="Myalgia" />
+            <span>Myalgia</span>
+          </label>
+          <label class="chip">
+            <input type="checkbox" name="painDx" value="Myofascial pain with referral" />
+            <span>Myofascial pain with referral</span>
+          </label>
+          <label class="chip">
+            <input type="checkbox" name="painDx" value="Right arthralgia" />
+            <span>Right arthralgia</span>
+          </label>
+          <label class="chip">
+            <input type="checkbox" name="painDx" value="Left arthralgia" />
+            <span>Left arthralgia</span>
+          </label>
+          <label class="chip">
+            <input type="checkbox" name="painDx" value="Headache attributed to TMD" />
+            <span>Headache attributed to TMD</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">Right TMJ disorders</div>
+        <div class="diagnosis-grid">
+          <label class="chip">
+            <input type="checkbox" name="rightTmjDx" value="None" />
+            <span>None</span>
+          </label>
+          <div>
+            <div class="subsection-label" style="margin-top:0;">Disc displacement</div>
+            <div class="inline-options">
+              <label class="chip">
+                <input type="checkbox" name="rightTmjDx" value="Disc displacement with reduction" />
+                <span>With reduction</span>
+              </label>
+              <label class="chip">
+                <input type="checkbox" name="rightTmjDx" value="Disc displacement with reduction, with intermittent locking" />
+                <span>With reduction + intermittent locking</span>
+              </label>
+              <label class="chip">
+                <input type="checkbox" name="rightTmjDx" value="Disc displacement without reduction, with limited opening" />
+                <span>Without reduction + limited opening</span>
+              </label>
+              <label class="chip">
+                <input type="checkbox" name="rightTmjDx" value="Disc displacement without reduction, without limited opening" />
+                <span>Without reduction, no limited opening</span>
+              </label>
+            </div>
+          </div>
+          <label class="chip">
+            <input type="checkbox" name="rightTmjDx" value="Degenerative joint disease" />
+            <span>Degenerative joint disease</span>
+          </label>
+          <label class="chip">
+            <input type="checkbox" name="rightTmjDx" value="Dislocation / subluxation" />
+            <span>Dislocation / subluxation</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">Left TMJ disorders</div>
+        <div class="diagnosis-grid">
+          <label class="chip">
+            <input type="checkbox" name="leftTmjDx" value="None" />
+            <span>None</span>
+          </label>
+          <div>
+            <div class="subsection-label" style="margin-top:0;">Disc displacement</div>
+            <div class="inline-options">
+              <label class="chip">
+                <input type="checkbox" name="leftTmjDx" value="Disc displacement with reduction" />
+                <span>With reduction</span>
+              </label>
+              <label class="chip">
+                <input type="checkbox" name="leftTmjDx" value="Disc displacement with reduction, with intermittent locking" />
+                <span>With reduction + intermittent locking</span>
+              </label>
+              <label class="chip">
+                <input type="checkbox" name="leftTmjDx" value="Disc displacement without reduction, with limited opening" />
+                <span>Without reduction + limited opening</span>
+              </label>
+              <label class="chip">
+                <input type="checkbox" name="leftTmjDx" value="Disc displacement without reduction, without limited opening" />
+                <span>Without reduction, no limited opening</span>
+              </label>
+            </div>
+          </div>
+          <label class="chip">
+            <input type="checkbox" name="leftTmjDx" value="Degenerative joint disease" />
+            <span>Degenerative joint disease</span>
+          </label>
+          <label class="chip">
+            <input type="checkbox" name="leftTmjDx" value="Dislocation / subluxation" />
+            <span>Dislocation / subluxation</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">
+          12. Comments
+          <small>Free-text clinical notes, impressions, or other findings.</small>
+        </div>
+        <div>
+          <textarea name="comments"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- Markdown / ASCII export -->
+    <section class="card">
+      <div class="card-title">
+        <span>Export · Markdown / ASCII</span>
+        <span class="pill">Structured + narrative</span>
+      </div>
+      <div class="field">
+        <div class="field-label">
+          Export current DC/TMD exam
+          <small>Creates a readable markdown / ASCII block including a narrative summary in bullet points.</small>
+        </div>
+        <div>
+          <div class="actions">
+            <button type="button" class="btn btn-primary" id="btnExport">
+              Generate Markdown / ASCII
+            </button>
+            <button type="button" class="btn btn-secondary" id="btnClearExport">
+              Clear output
+            </button>
+          </div>
+          <textarea
+            id="exportBox"
+            class="export-box"
+            placeholder="Press “Generate Markdown / ASCII” to produce an exportable summary, reflecting each field and detailed movement pain / TMJ / palpation / diagnoses."
+          ></textarea>
+        </div>
+      </div>
+      <p class="footer-note">
+        Narrative summary will be shown as bullet points for quick reading and note-transfer.
+      </p>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      function hasValue(el) {
+        return el && el.value.trim() !== "";
+      }
+      function isChecked(name) {
+        const el = document.querySelector("input[name='" + name + "']");
+        return !!(el && el.checked);
+      }
+
+      // Toggle click detail panels
+      const rightClickPatient = document.getElementById("tmjRightPatientClick");
+      const leftClickPatient = document.getElementById("tmjLeftPatientClick");
+      const rightClickDetails = document.getElementById("tmjRightClickDetails");
+      const leftClickDetails = document.getElementById("tmjLeftClickDetails");
+
+      const rightLatClickPatient = document.getElementById("tmjRightLatPatientClick");
+      const leftLatClickPatient = document.getElementById("tmjLeftLatPatientClick");
+      const rightLatClickDetails = document.getElementById("tmjRightLatClickDetails");
+      const leftLatClickDetails = document.getElementById("tmjLeftLatClickDetails");
+
+      function toggleDetails(trigger, panel) {
+        if (!trigger || !panel) return;
+        panel.classList.toggle("hidden", !trigger.checked);
+      }
+
+      [rightClickPatient, leftClickPatient].forEach((el) => {
+        if (!el) return;
+        el.addEventListener("change", () => {
+          if (el === rightClickPatient) toggleDetails(rightClickPatient, rightClickDetails);
+          if (el === leftClickPatient) toggleDetails(leftClickPatient, leftClickDetails);
+        });
+      });
+
+      [rightLatClickPatient, leftLatClickPatient].forEach((el) => {
+        if (!el) return;
+        el.addEventListener("change", () => {
+          if (el === rightLatClickPatient) toggleDetails(rightLatClickPatient, rightLatClickDetails);
+          if (el === leftLatClickPatient) toggleDetails(leftLatClickPatient, leftLatClickDetails);
+        });
+      });
+
+      // Dynamic visibility for opening pain tables
+      const unassistedInput = document.querySelector("[name='maxUnassistedOpening']");
+      const assistedInput = document.querySelector("[name='maxAssistedOpening']");
+      const openingTermRadios = document.querySelectorAll("input[name='openingTerminated']");
+      const openUnassistedPainBlock = document.getElementById("openUnassistedPainBlock");
+      const openAssistedPainBlock = document.getElementById("openAssistedPainBlock");
+
+      function isOpeningTerminatedYes() {
+        const checked = document.querySelector("input[name='openingTerminated']:checked");
+        if (!checked) return false;
+        return (checked.value || "").toLowerCase().startsWith("yes");
+      }
+      function updateOpeningPainBlocks() {
+        if (openUnassistedPainBlock) {
+          openUnassistedPainBlock.classList.toggle("hidden", !hasValue(unassistedInput));
+        }
+        if (openAssistedPainBlock) {
+          const showAssisted = hasValue(assistedInput) || isOpeningTerminatedYes();
+          openAssistedPainBlock.classList.toggle("hidden", !showAssisted);
+        }
+      }
+
+      if (unassistedInput) unassistedInput.addEventListener("input", updateOpeningPainBlocks);
+      if (assistedInput) assistedInput.addEventListener("input", updateOpeningPainBlocks);
+      openingTermRadios.forEach((r) =>
+        r.addEventListener("change", updateOpeningPainBlocks)
+      );
+
+      // Dynamic visibility for lateral/protrusive pain tables
+      const rightLatInput = document.querySelector("[name='rightLateral']");
+      const leftLatInput = document.querySelector("[name='leftLateral']");
+      const protrInput = document.querySelector("[name='protrusion']");
+      const latRightPainBlock = document.getElementById("latRightPainBlock");
+      const latLeftPainBlock = document.getElementById("latLeftPainBlock");
+      const protrusivePainBlock = document.getElementById("protrusivePainBlock");
+
+      function updateLatProPainBlocks() {
+        if (latRightPainBlock) {
+          latRightPainBlock.classList.toggle("hidden", !hasValue(rightLatInput));
+        }
+        if (latLeftPainBlock) {
+          latLeftPainBlock.classList.toggle("hidden", !hasValue(leftLatInput));
+        }
+        if (protrusivePainBlock) {
+          protrusivePainBlock.classList.toggle("hidden", !hasValue(protrInput));
+        }
+      }
+
+      if (rightLatInput) rightLatInput.addEventListener("input", updateLatProPainBlocks);
+      if (leftLatInput) leftLatInput.addEventListener("input", updateLatProPainBlocks);
+      if (protrInput) protrInput.addEventListener("input", updateLatProPainBlocks);
+
+      updateOpeningPainBlocks();
+      updateLatProPainBlocks();
+
+      // "None" behaviour for checkbox groups (clear others if None, clear None if others)
+      function setupNoneGroup(name) {
+        const boxes = Array.from(document.querySelectorAll("input[name='" + name + "']"));
+        if (!boxes.length) return;
+        const noneBox = boxes.find((b) => (b.value || "").toLowerCase() === "none");
+        if (!noneBox) return;
+
+        boxes.forEach((box) => {
+          box.addEventListener("change", () => {
+            if (box === noneBox && noneBox.checked) {
+              boxes.forEach((other) => {
+                if (other !== noneBox) other.checked = false;
+              });
+            } else if (box !== noneBox && box.checked) {
+              noneBox.checked = false;
+            }
+          });
+        });
+      }
+
+      setupNoneGroup("painRight");
+      setupNoneGroup("painLeft");
+      setupNoneGroup("headacheRight");
+      setupNoneGroup("headacheLeft");
+      setupNoneGroup("painDx");
+      setupNoneGroup("rightTmjDx");
+      setupNoneGroup("leftTmjDx");
+
+      // Export helpers
+      const exportBtn = document.getElementById("btnExport");
+      const clearBtn = document.getElementById("btnClearExport");
+      const exportBox = document.getElementById("exportBox");
+
+      const saved = localStorage.getItem("omfs-tmd-export");
+      if (saved) exportBox.value = saved;
+
+
+      function getText(name) {
+        const el = document.querySelector("[name='" + name + "']");
+        return el ? el.value.trim() : "";
+      }
+      function getCheckedValues(name) {
+        const nodes = document.querySelectorAll("input[name='" + name + "']:checked");
+        return Array.from(nodes).map((n) => n.value || "").filter(Boolean);
+      }
+      function anyChecked(list) {
+        return list.some((n) => {
+          const el = document.querySelector("input[name='" + n + "']");
+          return el && el.checked;
+        });
+      }
+      function chipCheckedById(id) {
+        const el = document.getElementById(id);
+        return !!(el && el.checked);
+      }
+      function anyNameStartsWith(prefix) {
+        return !!document.querySelector("input[name^='" + prefix + "']:checked");
+      }
+
+      // Movement pain summariser
+      function summariseMovementPain(basePrefix, movementLabel) {
+        const sides = [
+          { key: "R", label: "Right" },
+          { key: "L", label: "Left" }
+        ];
+        const structures = [
+          {
+            region: "Temporalis",
+            label: "Temporalis",
+            suffixes: [
+              { post: "Pain", desc: "pain" },
+              { post: "FamPain", desc: "familiar pain" },
+              { post: "FamHead", desc: "familiar headache" }
+            ]
+          },
+          {
+            region: "Masseter",
+            label: "Masseter",
+            suffixes: [
+              { post: "Pain", desc: "pain" },
+              { post: "FamPain", desc: "familiar pain" }
+            ]
+          },
+          {
+            region: "Tmj",
+            label: "TMJ",
+            suffixes: [
+              { post: "Pain", desc: "pain" },
+              { post: "FamPain", desc: "familiar pain" }
+            ]
+          },
+          {
+            region: "OtherMast",
+            label: "Other masticatory muscles",
+            suffixes: [
+              { post: "Pain", desc: "pain" },
+              { post: "FamPain", desc: "familiar pain" }
+            ]
+          },
+          {
+            region: "NonMast",
+            label: "Non-masticatory muscles",
+            suffixes: [
+              { post: "Pain", desc: "pain" },
+              { post: "FamPain", desc: "familiar pain" }
+            ]
+          }
+        ];
+
+        const lines = [];
+
+        sides.forEach((side) => {
+          const sideParts = [];
+          structures.forEach((st) => {
+            const statuses = [];
+            st.suffixes.forEach((sf) => {
+              const name = basePrefix + "_" + side.key + "_" + st.region + sf.post;
+              const el = document.querySelector("input[name='" + name + "']");
+              if (el && el.checked) statuses.push(sf.desc);
+            });
+            if (statuses.length) {
+              sideParts.push(st.label + ": " + statuses.join(", "));
+            }
+          });
+          if (sideParts.length) {
+            lines.push(
+              movementLabel + " – " + side.label + " side: " + sideParts.join("; ") + "."
+            );
+          }
+        });
+
+        return lines;
+      }
+
+      // Palpation summariser
+      function summarisePalpationMuscles(sideKey, sideLabel) {
+        const base = "palp" + sideKey;
+        const muscles = [
+          { code: "TempPost", label: "Temporalis (posterior)" },
+          { code: "TempMid", label: "Temporalis (middle)" },
+          { code: "TempAnt", label: "Temporalis (anterior)" },
+          { code: "MasOrig", label: "Masseter (origin)" },
+          { code: "MasBody", label: "Masseter (body)" },
+          { code: "MasIns", label: "Masseter (insertion)" }
+        ];
+        const suffixes = [
+          { post: "Pain", desc: "pain" },
+          { post: "Fam", desc: "familiar pain" },
+          { post: "Head", desc: "headache" },
+          { post: "Ref", desc: "referred pain" }
+        ];
+
+        const lines = [];
+
+        muscles.forEach((m) => {
+          const statuses = [];
+          suffixes.forEach((suf) => {
+            const name = base + m.code + suf.post;
+            const el = document.querySelector("input[name='" + name + "']");
+            if (el && el.checked) statuses.push(suf.desc);
+          });
+          if (statuses.length) {
+            lines.push(
+              sideLabel + " " + m.label + ": " + statuses.join(", ") + "."
+            );
+          }
+        });
+
+        return lines;
+      }
+
+      function summarisePalpationSupplement(sideKey, sideLabel) {
+        const base = "palp" + sideKey;
+        const regions = [
+          { code: "PostMand", label: "posterior mandibular region" },
+          { code: "SubMand", label: "submandibular region" },
+          { code: "LatPtery", label: "lateral pterygoid area" },
+          { code: "TempTendon", label: "temporalis tendon" }
+        ];
+        const suffixes = [
+          { post: "Pain", desc: "pain" },
+          { post: "Fam", desc: "familiar pain" },
+          { post: "Ref", desc: "referred pain" }
+        ];
+
+        const lines = [];
+
+        regions.forEach((r) => {
+          const statuses = [];
+          suffixes.forEach((suf) => {
+            const name = base + r.code + suf.post;
+            const el = document.querySelector("input[name='" + name + "']");
+            if (el && el.checked) statuses.push(suf.desc);
+          });
+          if (statuses.length) {
+            lines.push(
+              sideLabel + " " + r.label + ": " + statuses.join(", ") + "."
+            );
+          }
+        });
+
+        return lines;
+      }
+
+      function summariseTMJPalpation() {
+        const sides = [
+          {
+            key: "R",
+            label: "Right",
+            latPrefix: "palpRTmjLat",
+            aroundPrefix: "palpRTmjAround"
+          },
+          {
+            key: "L",
+            label: "Left",
+            latPrefix: "palpLTmjLat",
+            aroundPrefix: "palpLTmjAround"
+          }
+        ];
+        const suffixes = [
+          { post: "Pain", desc: "pain" },
+          { post: "Fam", desc: "familiar pain" },
+          { post: "Ref", desc: "referred pain" }
+        ];
+        const lines = [];
+
+        sides.forEach((s) => {
+          const latStatuses = [];
+          const aroundStatuses = [];
+
+          suffixes.forEach((sf) => {
+            const latName = s.latPrefix + sf.post;
+            const aroundName = s.aroundPrefix + sf.post;
+            const latEl = document.querySelector("input[name='" + latName + "']");
+            const aroundEl = document.querySelector("input[name='" + aroundName + "']");
+            if (latEl && latEl.checked) latStatuses.push(sf.desc);
+            if (aroundEl && aroundEl.checked) aroundStatuses.push(sf.desc);
+          });
+
+          if (latStatuses.length) {
+            lines.push(
+              s.label +
+                " TMJ lateral pole (0.5 kg): " +
+                latStatuses.join(", ") +
+                "."
+            );
+          }
+          if (aroundStatuses.length) {
+            lines.push(
+              s.label +
+                " TMJ around lateral pole (1 kg): " +
+                aroundStatuses.join(", ") +
+                "."
+            );
+          }
+        });
+
+        return lines;
+      }
+
+      function summariseTMJNoisesOpening(side) {
+        const isRight = side === "Right";
+        const prefix = isRight ? "tmjRight" : "tmjLeft";
+
+        const examParts = [];
+        if (isChecked(prefix + "ExamClickOpen")) examParts.push("click on opening");
+        if (isChecked(prefix + "ExamClickClose")) examParts.push("click on closing");
+        if (isChecked(prefix + "ExamCrepOpen")) examParts.push("crepitus on opening");
+        if (isChecked(prefix + "ExamCrepClose")) examParts.push("crepitus on closing");
+
+        const patientParts = [];
+        const clickId = isRight ? "tmjRightPatientClick" : "tmjLeftPatientClick";
+        if (chipCheckedById(clickId)) {
+          let clickDesc = "reported click";
+          const painName = prefix + "ClickPain";
+          const famName = prefix + "ClickFamiliar";
+          const details = [];
+          if (isChecked(painName)) details.push("with pain");
+          if (isChecked(famName)) details.push("familiar pain");
+          if (details.length) clickDesc += " (" + details.join(", ") + ")";
+          patientParts.push(clickDesc);
+        }
+        if (isChecked(prefix + "PatientCrepitus")) {
+          patientParts.push("reported crepitus");
+        }
+
+        if (!examParts.length && !patientParts.length) return null;
+
+        let line =
+          side +
+          " TMJ noises (opening/closing): examiner – " +
+          (examParts.length ? examParts.join("; ") : "no noise recorded") +
+          ". Patient – " +
+          (patientParts.length ? patientParts.join("; ") : "no noise reported") +
+          ".";
+
+        return line;
+      }
+
+      function summariseTMJNoisesLateral(side) {
+        const isRight = side === "Right";
+        const prefix = isRight ? "tmjRightLat" : "tmjLeftLat";
+
+        const examParts = [];
+        if (isChecked(prefix + "ExamClick")) examParts.push("click");
+        if (isChecked(prefix + "ExamCrep")) examParts.push("crepitus");
+
+        const patientParts = [];
+        const clickId = isRight ? "tmjRightLatPatientClick" : "tmjLeftLatPatientClick";
+        if (chipCheckedById(clickId)) {
+          let clickDesc = "reported click";
+          const painName = prefix + "ClickPain";
+          const famName = prefix + "ClickFamiliar";
+          const details = [];
+          if (isChecked(painName)) details.push("with pain");
+          if (isChecked(famName)) details.push("familiar pain");
+          if (details.length) clickDesc += " (" + details.join(", ") + ")";
+          patientParts.push(clickDesc);
+        }
+        if (isChecked(prefix + "PatientCrep")) {
+          patientParts.push("reported crepitus");
+        }
+
+        if (!examParts.length && !patientParts.length) return null;
+
+        let line =
+          side +
+          " TMJ noises (lateral/protrusive movements): examiner – " +
+          (examParts.length ? examParts.join("; ") : "no noise recorded") +
+          ". Patient – " +
+          (patientParts.length ? patientParts.join("; ") : "no noise reported") +
+          ".";
+
+        return line;
+      }
+
+      function summariseLocking(side) {
+        const isRight = side === "Right";
+        const base = isRight ? "lockRight" : "lockLeft";
+        const parts = [];
+
+        if (isChecked(base + "OpenLock")) parts.push("locking while opening");
+        if (isChecked(base + "OpenSelf"))
+          parts.push("patient self-reduced while opening");
+        if (isChecked(base + "OpenAssist"))
+          parts.push("examiner-assisted reduction while opening");
+
+        if (isChecked(base + "WideLock"))
+          parts.push("locking in wide open position");
+        if (isChecked(base + "WideSelf"))
+          parts.push("patient self-reduced in wide open position");
+        if (isChecked(base + "WideAssist"))
+          parts.push("examiner-assisted reduction in wide open position");
+
+        if (!parts.length) return null;
+        return side + " TMJ locking/reduction: " + parts.join("; ") + ".";
+      }
+
+      function buildExport() {
+        const lines = [];
+        const patient = getText("patientName") || "N/A";
+        const examiner = getText("examinerName") || "N/A";
+        const date = getText("examDate") || "N/A";
+
+        lines.push("DC/TMD EXAM SUMMARY");
+        lines.push("====================");
+        lines.push("Patient name          : " + patient);
+        lines.push("Examiner              : " + examiner);
+        lines.push("Date filled out       : " + date);
+        lines.push("");
+
+        // 1a/1b – symptoms
+        const painR = getCheckedValues("painRight");
+        const painL = getCheckedValues("painLeft");
+        const headR = getCheckedValues("headacheRight");
+        const headL = getCheckedValues("headacheLeft");
+
+        lines.push("1. SYMPTOMS (LAST 30 DAYS)");
+        lines.push("---------------------------");
+        lines.push("1a. Pain location – Right : " + (painR.length ? painR.join(", ") : "-"));
+        lines.push("1a. Pain location – Left  : " + (painL.length ? painL.join(", ") : "-"));
+        lines.push("1b. Headache – Right      : " + (headR.length ? headR.join(", ") : "-"));
+        lines.push("1b. Headache – Left       : " + (headL.length ? headL.join(", ") : "-"));
+        lines.push("");
+
+        // 2–5 Occlusion & movements
+        const refTooth =
+          getText("referenceToothOther") ||
+          (document.querySelector("input[name='referenceTooth']:checked") || {}).value ||
+          "-";
+        const vert = getText("verticalOverlap") || "-";
+        const horiz = getText("horizontalOverjet") || "-";
+        const midDev = getText("midlineDeviationMm") || "-";
+        const midDir =
+          (document.querySelector("input[name='midlineDirection']:checked") || {}).value ||
+          "-";
+
+        const openingPattern = getCheckedValues("openingPattern");
+        const pf = getText("painFreeOpening") || "-";
+        const una = getText("maxUnassistedOpening") || "-";
+        const asa = getText("maxAssistedOpening") || "-";
+        const term =
+          (document.querySelector("input[name='openingTerminated']:checked") || {})
+            .value || "-";
+        const latR = getText("rightLateral") || "-";
+        const latL = getText("leftLateral") || "-";
+        const protr = getText("protrusion") || "-";
+
+        lines.push("2–5. OCCLUSION & MANDIBULAR MOVEMENTS");
+        lines.push("-------------------------------------");
+        lines.push("2. Reference tooth                : " + refTooth);
+        lines.push("   Vertical incisal overlap       : " + vert + " mm");
+        lines.push("   Horizontal incisal overjet     : " + horiz + " mm");
+        lines.push("   Midline deviation              : " + midDev + " mm (" + midDir + ")");
+        lines.push(
+          "3. Opening pattern               : " +
+            (openingPattern.length ? openingPattern.join(", ") : "-")
+        );
+        lines.push("4A. Pain-free opening             : " + pf + " mm");
+        lines.push("4B. Maximum unassisted opening    : " + una + " mm");
+        lines.push("4C. Maximum assisted opening      : " + asa + " mm");
+        lines.push("4D. Terminated early?             : " + term);
+        lines.push("5A. Right lateral excursion       : " + latR + " mm");
+        lines.push("5B. Left lateral excursion        : " + latL + " mm");
+        lines.push("5C. Protrusive movement           : " + protr + " mm");
+        lines.push("");
+
+        // Pain during movements – detailed
+        lines.push("PAIN DURING MOVEMENTS (DETAILED)");
+        lines.push("--------------------------------");
+
+        const moveLines = []
+          .concat(summariseMovementPain("openUA", "Maximum unassisted opening"))
+          .concat(summariseMovementPain("openA", "Maximum assisted opening"))
+          .concat(summariseMovementPain("latR", "Right lateral movement"))
+          .concat(summariseMovementPain("latL", "Left lateral movement"))
+          .concat(summariseMovementPain("protr", "Protrusive movement"))
+          .filter(Boolean);
+
+        if (moveLines.length) {
+          moveLines.forEach((l) => lines.push(l));
+        } else {
+          lines.push("No movement-evoked pain recorded in the pain tables.");
+        }
+        lines.push("");
+
+        // TMJ noises & locking
+        lines.push("6–8. TMJ NOISES & JOINT LOCKING");
+        lines.push("--------------------------------");
+
+        const tmjOpenR = summariseTMJNoisesOpening("Right");
+        const tmjOpenL = summariseTMJNoisesOpening("Left");
+        const tmjLatR = summariseTMJNoisesLateral("Right");
+        const tmjLatL = summariseTMJNoisesLateral("Left");
+        const lockR = summariseLocking("Right");
+        const lockL = summariseLocking("Left");
+
+        if (tmjOpenR) lines.push(tmjOpenR);
+        if (tmjOpenL) lines.push(tmjOpenL);
+        if (tmjLatR) lines.push(tmjLatR);
+        if (tmjLatL) lines.push(tmjLatL);
+        if (lockR) lines.push(lockR);
+        if (lockL) lines.push(lockL);
+
+        if (!tmjOpenR && !tmjOpenL && !tmjLatR && !tmjLatL && !lockR && !lockL) {
+          lines.push("No TMJ noises or joint locking/reduction were documented.");
+        }
+        lines.push("");
+
+        // Palpation – detailed
+        lines.push("9–10. PALPATION (DETAILED FINDINGS)");
+        lines.push("-----------------------------------");
+
+        const palpLines = []
+          .concat(summarisePalpationMuscles("R", "Right"))
+          .concat(summarisePalpationMuscles("L", "Left"))
+          .concat(summariseTMJPalpation())
+          .concat(summarisePalpationSupplement("R", "Right"))
+          .concat(summarisePalpationSupplement("L", "Left"))
+          .filter(Boolean);
+
+        if (palpLines.length) {
+          palpLines.forEach((l) => lines.push(l));
+        } else {
+          lines.push(
+            "No muscle or TMJ tenderness, familiar pain, headache, or referred pain documented on palpation."
+          );
+        }
+
+        const palpNotes = getText("palpationNotes");
+        if (palpNotes) {
+          lines.push("Additional palpation notes: " + palpNotes);
+        }
+        lines.push("");
+
+        // Diagnoses – elaborated
+        const painDx = getCheckedValues("painDx");
+        const rDx = getCheckedValues("rightTmjDx");
+        const lDx = getCheckedValues("leftTmjDx");
+
+        lines.push("11. DIAGNOSES (AXIS I)");
+        lines.push("-----------------------");
+        lines.push(
+          "Pain-related diagnoses      : " +
+            (painDx.length ? painDx.join("; ") : "-")
+        );
+        lines.push(
+          "Right TMJ structural dx     : " + (rDx.length ? rDx.join("; ") : "-")
+        );
+        lines.push(
+          "Left TMJ structural dx      : " + (lDx.length ? lDx.join("; ") : "-")
+        );
+        lines.push("");
+
+        const comments = getText("comments");
+        lines.push("12. COMMENTS");
+        lines.push("------------");
+        lines.push(comments || "-");
+        lines.push("");
+
+        // Narrative summary in bullet points
+        lines.push("NARRATIVE SUMMARY (POINT FORM)");
+        lines.push("------------------------------");
+
+        const bullets = [];
+        const patientLabel = patient !== "N/A" ? patient : "the patient";
+
+        // Muscle / TMJ patterns
+        const anyMyalgiaR = anyChecked([
+          "palpRTempPostPain",
+          "palpRTempMidPain",
+          "palpRTempAntPain",
+          "palpRMasOrigPain",
+          "palpRMasBodyPain",
+          "palpRMasInsPain"
+        ]);
+        const anyMyalgiaL = anyChecked([
+          "palpLTempPostPain",
+          "palpLTempMidPain",
+          "palpLTempAntPain",
+          "palpLMasOrigPain",
+          "palpLMasBodyPain",
+          "palpLMasInsPain"
+        ]);
+        const anyTmjR = anyChecked(["palpRTmjLatPain", "palpRTmjAroundPain"]);
+        const anyTmjL = anyChecked(["palpLTmjLatPain", "palpLTmjAroundPain"]);
+
+        let musclePattern;
+        if (anyMyalgiaR && anyMyalgiaL) {
+          musclePattern = "Bilateral masticatory muscle pain (myalgia) on palpation.";
+        } else if (anyMyalgiaR) {
+          musclePattern = "Predominantly right-sided masticatory muscle pain on palpation.";
+        } else if (anyMyalgiaL) {
+          musclePattern = "Predominantly left-sided masticatory muscle pain on palpation.";
+        } else {
+          musclePattern = "No clear myalgia elicited on standard palpation.";
+        }
+
+        const arthralgiaParts = [];
+        if (painDx.includes("Right arthralgia") || anyTmjR) {
+          arthralgiaParts.push("right TMJ arthralgia");
+        }
+        if (painDx.includes("Left arthralgia") || anyTmjL) {
+          arthralgiaParts.push("left TMJ arthralgia");
+        }
+        const arthralgiaText = arthralgiaParts.length
+          ? arthralgiaParts.join(" and ")
+          : "no definite arthralgia on examination.";
+
+        // Movement-provoked pain
+        const hasMovePain = anyNameStartsWith("openUA_") ||
+          anyNameStartsWith("openA_") ||
+          anyNameStartsWith("latR_") ||
+          anyNameStartsWith("latL_") ||
+          anyNameStartsWith("protr_");
+
+        // TMJ clicking summary (simple high-level)
+        const rightClickAny =
+          anyChecked([
+            "tmjRightExamClickOpen",
+            "tmjRightExamClickClose",
+            "tmjRightExamCrepOpen",
+            "tmjRightExamCrepClose"
+          ]) || chipCheckedById("tmjRightPatientClick");
+        const leftClickAny =
+          anyChecked([
+            "tmjLeftExamClickOpen",
+            "tmjLeftExamClickClose",
+            "tmjLeftExamCrepOpen",
+            "tmjLeftExamCrepClose"
+          ]) || chipCheckedById("tmjLeftPatientClick");
+
+        let clickSummary = "No clinically relevant TMJ clicking reported.";
+        const clickBits = [];
+        if (rightClickAny) clickBits.push("right TMJ click/noise");
+        if (leftClickAny) clickBits.push("left TMJ click/noise");
+        if (clickBits.length) clickSummary = clickBits.join(" and ") + " present.";
+
+        // Diagnoses for narrative
+        let dxSummary = "";
+        if (painDx.length || rDx.length || lDx.length) {
+          const dxBits = [];
+          if (painDx.length) dxBits.push("Pain-related: " + painDx.join(", "));
+          if (rDx.length) dxBits.push("Right TMJ: " + rDx.join(", "));
+          if (lDx.length) dxBits.push("Left TMJ: " + lDx.join(", "));
+          dxSummary = dxBits.join("; ");
+        }
+
+        bullets.push("Patient: " + patientLabel + "; examined on " + date + ".");
+        bullets.push(
+          "Masticatory muscles: " + musclePattern
+        );
+        bullets.push("TMJ pain pattern: " + arthralgiaText);
+        bullets.push(
+          "Opening (pain-free / unassisted / assisted): " +
+            pf +
+            " / " +
+            una +
+            " / " +
+            asa +
+            " mm."
+        );
+        bullets.push(
+          "Excursions (right lateral / left lateral / protrusion): " +
+            latR +
+            " / " +
+            latL +
+            " / " +
+            protr +
+            " mm."
+        );
+        bullets.push("Joint sounds: " + clickSummary);
+        bullets.push(
+          "Movement-evoked pain: " +
+            (hasMovePain
+              ? "present in at least one opening or excursion; see movement pain section above."
+              : "not clearly elicited in the recorded movements.")
+        );
+        if (dxSummary) {
+          bullets.push("Working Axis I diagnoses: " + dxSummary);
+        }
+        if (comments) {
+          bullets.push("Additional clinical comments: " + comments);
+        }
+
+        bullets.forEach((b) => lines.push("- " + b));
+
+        return lines.join("\n");
+      }
+
+      if (exportBtn && exportBox) {
+        exportBtn.addEventListener("click", () => {
+          exportBox.value = buildExport();
+          localStorage.setItem('omfs-tmd-export', exportBox.value);
+          exportBox.scrollTop = 0;
+        });
+      }
+      if (clearBtn && exportBox) {
+        clearBtn.addEventListener("click", () => {
+          exportBox.value = "";
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

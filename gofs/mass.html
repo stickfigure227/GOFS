@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Swelling / Mass Examination · OMFS Helper</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #f7f9fb;
+      --card-bg: #ffffff;
+      --border-soft: #dde3ec;
+      --accent: #1f6feb;
+      --accent-soft: #e3edff;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --radius-lg: 18px;
+      --radius-sm: 8px;
+      --shadow-soft: 0 10px 26px rgba(15, 23, 42, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 1.2rem;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #e3ecff 0, #f7f9fb 40%);
+      color: var(--text-main);
+    }
+
+    .app {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 1.4rem;
+      gap: 0.75rem;
+    }
+
+    header h1 {
+      font-size: 1.3rem;
+      margin: 0;
+      letter-spacing: 0.03em;
+    }
+
+    header span {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.8fr) minmax(0, 1.4fr);
+      gap: 1.4rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+      padding: 1.1rem 1.3rem 1rem;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.7rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+    }
+
+    .pill {
+      font-size: 0.7rem;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+    }
+
+    .field {
+      display: grid;
+      grid-template-columns: minmax(140px, 190px) minmax(0, 1fr);
+      column-gap: 0.75rem;
+      align-items: flex-start;
+      font-size: 0.85rem;
+      padding: 0.3rem 0.15rem;
+      border-bottom: 1px dashed #e5e7eb;
+    }
+
+    .field:last-of-type {
+      border-bottom: none;
+    }
+
+    .field label {
+      margin-top: 0.25rem;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .field small {
+      display: block;
+      margin-top: 0.1rem;
+      font-size: 0.7rem;
+      color: #9ca3af;
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+      padding: 0.4rem 0.55rem;
+      font-size: 0.85rem;
+      font-family: inherit;
+      background: #f9fafb;
+      outline: none;
+      transition: border 0.15s ease, box-shadow 0.15s ease,
+        background-color 0.15s ease;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      background: #ffffff;
+      box-shadow: 0 0 0 1px rgba(31, 111, 235, 0.14);
+    }
+
+    textarea {
+      min-height: 52px;
+      resize: vertical;
+    }
+
+    .inline-radio {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.2rem;
+    }
+
+    .chip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.16rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      background: #f9fafb;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s ease, border 0.15s ease, color 0.15s ease;
+    }
+
+    .chip input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .chip.chip--active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.6rem;
+      margin-top: 0.7rem;
+      flex-wrap: wrap;
+    }
+
+    .actions--export {
+      justify-content: flex-start;
+      margin-top: 0.3rem;
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: 1px solid transparent;
+      padding: 0.4rem 0.9rem;
+      font-size: 0.8rem;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: background 0.15s ease, border 0.15s ease,
+        transform 0.06s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(31, 111, 235, 0.45);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 8px 18px rgba(31, 111, 235, 0.55);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: var(--text-muted);
+      border-color: #e5e7eb;
+    }
+
+    .btn-secondary:hover {
+      background: #e5e7eb;
+    }
+
+    .summary-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.6rem;
+      gap: 0.5rem;
+    }
+
+    .summary-header h2 {
+      font-size: 0.95rem;
+      margin: 0;
+    }
+
+    .badge-soft {
+      font-size: 0.7rem;
+      padding: 0.14rem 0.55rem;
+      border-radius: 999px;
+      background: #eef1f6;
+      color: var(--text-muted);
+    }
+
+    #summaryText {
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: var(--text-main);
+      white-space: pre-line;
+      border-radius: 10px;
+      padding: 0.45rem 0.55rem;
+      background: #f9fafb;
+      border: 1px dashed #e5e7eb;
+      min-height: 72px;
+    }
+
+    .summary-placeholder {
+      color: var(--text-muted);
+    }
+
+    .summary-section-label {
+      margin-top: 0.7rem;
+      margin-bottom: 0.25rem;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #9ca3af;
+    }
+
+    .lesion-list {
+      max-height: 220px;
+      overflow: auto;
+      padding-right: 0.2rem;
+    }
+
+    .lesion-card {
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      padding: 0.45rem 0.55rem;
+      margin-bottom: 0.4rem;
+      background: #f9fafb;
+      cursor: pointer;
+      transition: border 0.15s ease, background 0.15s ease,
+        box-shadow 0.15s ease, transform 0.06s ease;
+    }
+
+    .lesion-card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .lesion-card--active {
+      border-color: var(--accent);
+      background: #e8f0ff;
+      box-shadow: 0 4px 12px rgba(31, 111, 235, 0.25);
+    }
+
+    .lesion-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.4rem;
+      align-items: baseline;
+      margin-bottom: 0.2rem;
+    }
+
+    .lesion-index {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .lesion-site {
+      flex: 1;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #111827;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .lesion-snippet {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .export-box {
+      width: 100%;
+      margin-top: 0.4rem;
+      border-radius: 10px;
+      border: 1px dashed #d1d5db;
+      background: #f9fafb;
+      padding: 0.45rem 0.55rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+        "Liberation Mono", "Courier New", monospace;
+      font-size: 0.78rem;
+      min-height: 96px;
+      resize: vertical;
+    }
+
+    .footer-note {
+      margin-top: 0.7rem;
+      font-size: 0.7rem;
+      color: #9ca3af;
+      border-top: 1px dashed #e5e7eb;
+      padding-top: 0.4rem;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      body {
+        padding: 0.9rem;
+      }
+
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .card {
+        padding: 0.9rem;
+      }
+
+      .field {
+        grid-template-columns: 1fr;
+        row-gap: 0.2rem;
+      }
+
+      .lesion-list {
+        max-height: 180px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Swelling / Mass Examination (OMFS)</h1>
+      <span>Tabulated inputs · multiple lesions · markdown export</span>
+    </header>
+
+    <main class="layout">
+      <!-- LEFT: FORM -->
+      <section class="card">
+        <div class="section-title">
+          <span class="pill">Inspection</span>
+          <span>SSSS CEN + S</span>
+        </div>
+
+        <div class="field">
+          <label for="site">
+            Site &amp; side
+            <small>e.g. “Left angle of mandible”</small>
+          </label>
+          <input type="text" id="site" class="exam-input" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label for="size">
+            Size
+            <small>e.g. “3 × 2 × 1 cm”</small>
+          </label>
+          <input type="text" id="size" class="exam-input" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label>Shape</label>
+          <div class="inline-radio">
+            <label class="chip">
+              <input type="radio" name="shape" value="Round" class="exam-input" />
+              Round
+            </label>
+            <label class="chip">
+              <input type="radio" name="shape" value="Oval" class="exam-input" />
+              Oval
+            </label>
+            <label class="chip">
+              <input type="radio" name="shape" value="Lobulated" class="exam-input" />
+              Lobulated
+            </label>
+            <label class="chip">
+              <input type="radio" name="shape" value="Diffuse" class="exam-input" />
+              Diffuse
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Surface</label>
+          <div class="inline-radio">
+            <label class="chip">
+              <input type="radio" name="surface" value="Smooth" class="exam-input" />
+              Smooth
+            </label>
+            <label class="chip">
+              <input type="radio" name="surface" value="Nodular" class="exam-input" />
+              Nodular
+            </label>
+            <label class="chip">
+              <input type="radio" name="surface" value="Papillomatous" class="exam-input" />
+              Papillomatous
+            </label>
+            <label class="chip">
+              <input type="radio" name="surface" value="Ulcerated" class="exam-input" />
+              Ulcerated
+            </label>
+            <label class="chip">
+              <input type="radio" name="surface" value="Crusted" class="exam-input" />
+              Crusted
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Colour</label>
+          <div class="inline-radio">
+            <label class="chip">
+              <input type="radio" name="colour" value="Normal" class="exam-input" />
+              Normal
+            </label>
+            <label class="chip">
+              <input type="radio" name="colour" value="Erythematous" class="exam-input" />
+              Erythematous
+            </label>
+            <label class="chip">
+              <input type="radio" name="colour" value="Pigmented" class="exam-input" />
+              Pigmented
+            </label>
+            <label class="chip">
+              <input type="radio" name="colour" value="Bluish" class="exam-input" />
+              Bluish
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Edge / Margin</label>
+          <div class="inline-radio">
+            <label class="chip">
+              <input type="radio" name="edge" value="Well-defined" class="exam-input" />
+              Well-defined
+            </label>
+            <label class="chip">
+              <input type="radio" name="edge" value="Ill-defined" class="exam-input" />
+              Ill-defined
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Number</label>
+          <div class="inline-radio">
+            <label class="chip">
+              <input type="radio" name="number" value="Solitary" class="exam-input" />
+              Solitary
+            </label>
+            <label class="chip">
+              <input type="radio" name="number" value="Multiple" class="exam-input" />
+              Multiple
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Distribution</label>
+          <div class="inline-radio">
+            <label class="chip">
+              <input type="radio" name="distribution" value="Grouped" class="exam-input" />
+              Grouped
+            </label>
+            <label class="chip">
+              <input type="radio" name="distribution" value="Linear" class="exam-input" />
+              Linear
+            </label>
+            <label class="chip">
+              <input type="radio" name="distribution" value="Diffuse" class="exam-input" />
+              Diffuse
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="surroundings">
+            Surroundings
+            <small>skin/mucosa (erythema, puckering, scars, sinus, veins)</small>
+          </label>
+          <input
+            type="text"
+            id="surroundings"
+            class="exam-input"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="section-title" style="margin-top: 0.9rem;">
+          <span class="pill">Palpation</span>
+          <span>TTCC FM + A I</span>
+        </div>
+
+        <div class="field">
+          <label>Temperature</label>
+          <div class="inline-radio">
+            <label class="chip">
+              <input type="radio" name="temperature" value="Normal temperature" class="exam-input" />
+              Normal
+            </label>
+            <label class="chip">
+              <input type="radio" name="temperature" value="Increased local temperature" class="exam-input" />
+              Increased
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Tenderness</label>
+          <div class="inline-radio">
+            <label class="chip">
+              <input type="radio" name="tenderness" value="Non-tender" class="exam-input" />
+              Absent
+            </label>
+            <label class="chip">
+              <input type="radio" name="tenderness" value="Tender" class="exam-input" />
+              Present
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Consistency</label>
+          <div class="inline-radio">
+            <label class="chip">
+              <input type="radio" name="consistency" value="Soft" class="exam-input" />
+              Soft
+            </label>
+            <label class="chip">
+              <input type="radio" name="consistency" value="Firm" class="exam-input" />
+              Firm
+            </label>
+            <label class="chip">
+              <input type="radio" name="consistency" value="Hard" class="exam-input" />
+              Hard
+            </label>
+            <label class="chip">
+              <input type="radio" name="consistency" value="Cystic" class="exam-input" />
+              Cystic
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Compressibility</label>
+          <div class="inline-radio">
+            <label class="chip">
+              <input
+                type="radio"
+                name="compressibility"
+                value="Compressible"
+                class="exam-input"
+              />
+              Compressible
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="compressibility"
+                value="Non-compressible"
+                class="exam-input"
+              />
+              Non-compressible
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Fluctuation</label>
+          <div class="inline-radio">
+            <label class="chip">
+              <input
+                type="radio"
+                name="fluctuation"
+                value="Fluctuant"
+                class="exam-input"
+              />
+              Fluctuant
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="fluctuation"
+                value="Non-fluctuant"
+                class="exam-input"
+              />
+              Non-fluctuant
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Pulsation</label>
+          <div class="inline-radio">
+            <label class="chip">
+              <input
+                type="radio"
+                name="pulsation"
+                value="Non-pulsatile"
+                class="exam-input"
+              />
+              Non-pulsatile
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="pulsation"
+                value="Pulsatile (± bruit)"
+                class="exam-input"
+              />
+              Pulsatile (± bruit)
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Mobility over skin (pinch test)</label>
+          <div class="inline-radio">
+            <label class="chip">
+              <input
+                type="radio"
+                name="mobilitySkin"
+                value="Skin free over swelling"
+                class="exam-input"
+              />
+              Skin free
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="mobilitySkin"
+                value="Skin fixed to swelling"
+                class="exam-input"
+              />
+              Skin fixed
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Mobility over deeper structures</label>
+          <div class="inline-radio">
+            <label class="chip">
+              <input
+                type="radio"
+                name="mobilityDeep"
+                value="Freely mobile over deeper structures"
+                class="exam-input"
+              />
+              Freely mobile
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="mobilityDeep"
+                value="Moves with swallowing / muscle"
+                class="exam-input"
+              />
+              Moves with muscle
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="mobilityDeep"
+                value="Fixed to underlying bone"
+                class="exam-input"
+              />
+              Fixed to bone
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Fixity</label>
+          <div class="inline-radio">
+            <label class="chip">
+              <input
+                type="radio"
+                name="fixity"
+                value="Mobile"
+                class="exam-input"
+              />
+              Mobile
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="fixity"
+                value="Fixed to bone or muscle"
+                class="exam-input"
+              />
+              Fixed to bone/muscle
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Attachment (form)</label>
+          <div class="inline-radio">
+            <label class="chip">
+              <input
+                type="radio"
+                name="attachment"
+                value="Sessile"
+                class="exam-input"
+              />
+              Sessile
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="attachment"
+                value="Pedunculated"
+                class="exam-input"
+              />
+              Pedunculated
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Induration</label>
+          <div class="inline-radio">
+            <label class="chip">
+              <input
+                type="radio"
+                name="induration"
+                value="No surrounding induration"
+                class="exam-input"
+              />
+              None
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="induration"
+                value="Localised induration"
+                class="exam-input"
+              />
+              Localised
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="induration"
+                value="Extensive induration"
+                class="exam-input"
+              />
+              Extensive
+            </label>
+          </div>
+        </div>
+
+        <div class="section-title" style="margin-top: 0.9rem;">
+          <span class="pill">Additional tests</span>
+          <span>Adjuncts</span>
+        </div>
+
+        <div class="field">
+          <label>Transillumination</label>
+          <div class="inline-radio">
+            <label class="chip">
+              <input
+                type="radio"
+                name="transillumination"
+                value="Not done"
+                class="exam-input"
+              />
+              Not done
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="transillumination"
+                value="Negative"
+                class="exam-input"
+              />
+              Negative
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="transillumination"
+                value="Positive (cystic, clear-fluid)"
+                class="exam-input"
+              />
+              Positive
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Percussion (bone)</label>
+          <div class="inline-radio">
+            <label class="chip">
+              <input
+                type="radio"
+                name="percussion"
+                value="Not done"
+                class="exam-input"
+              />
+              Not done
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="percussion"
+                value="Non-tender"
+                class="exam-input"
+              />
+              Non-tender
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="percussion"
+                value="Tender on percussion"
+                class="exam-input"
+              />
+              Tender
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="percussion"
+                value="Egg-shell crackling"
+                class="exam-input"
+              />
+              Egg-shell crackling
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Content</label>
+          <div class="inline-radio">
+            <label class="chip">
+              <input
+                type="radio"
+                name="content"
+                value="Unobserved"
+                class="exam-input"
+              />
+              N/A
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="content"
+                value="Clear serous fluid"
+                class="exam-input"
+              />
+              Clear / serous
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="content"
+                value="Straw-coloured fluid"
+                class="exam-input"
+              />
+              Straw-coloured
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="content"
+                value="Mucoid fluid"
+                class="exam-input"
+              />
+              Mucoid
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="content"
+                value="Seromucous fluid"
+                class="exam-input"
+              />
+              Seromucous
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="content"
+                value="Purulent pus"
+                class="exam-input"
+              />
+              Purulent
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="content"
+                value="Blood-stained fluid"
+                class="exam-input"
+              />
+              Blood-stained
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="lns">
+            Regional lymph nodes
+            <small>site, size, tenderness, consistency, mobility, matting</small>
+          </label>
+          <textarea id="lns" class="exam-input"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="nerves">
+            Function / Nerves
+            <small>facial nerve, V3, tongue, mouth opening, eye movements</small>
+          </label>
+          <textarea id="nerves" class="exam-input"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="notes">
+            Additional remarks
+            <small>optional</small>
+          </label>
+          <textarea
+            id="notes"
+            class="exam-input"
+            placeholder="Any extra detail that doesn’t fit above…"
+          ></textarea>
+        </div>
+
+        <div class="actions">
+          <button id="newLesion" type="button" class="btn btn-secondary">
+            New lesion
+          </button>
+          <button id="saveLesion" type="button" class="btn btn-primary">
+            Add lesion
+          </button>
+        </div>
+      </section>
+
+      <!-- RIGHT: SUMMARY + LIST + EXPORT -->
+      <section class="card">
+        <div class="summary-header">
+          <h2>Current swelling · structured text</h2>
+          <span class="badge-soft">Live preview · copy into notes</span>
+        </div>
+        <div id="summaryText" class="summary-placeholder">
+          Start filling the examination table on the left. A structured swelling
+          description for the current lesion will appear here.
+        </div>
+
+        <div class="summary-section-label">Stored swellings</div>
+        <div id="lesionList" class="lesion-list"></div>
+
+        <div class="summary-section-label">Export</div>
+        <div class="actions actions--export">
+          <button id="exportMarkdown" type="button" class="btn btn-secondary">
+            Generate Markdown / ASCII
+          </button>
+        </div>
+        <textarea
+          id="exportOutput"
+          class="export-box"
+          readonly
+          placeholder="Exported markdown/ascii (all stored swellings) will appear here for copy/paste."
+        ></textarea>
+
+        <div class="footer-note">
+          Tip: click a stored swelling to load it back for editing. “Add
+          lesion” will save a new record (or update if editing). Export gives a
+          markdown/ascii summary of all stored swellings.
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const summaryEl = document.getElementById("summaryText");
+      const lesionListEl = document.getElementById("lesionList");
+      const saveBtn = document.getElementById("saveLesion");
+      const newBtn = document.getElementById("newLesion");
+      const exportBtn = document.getElementById("exportMarkdown");
+      const exportOut = document.getElementById("exportOutput");
+      const inputs = document.querySelectorAll(".exam-input");
+
+      let lesions = [];
+      let currentIndex = null;
+
+      const saved = localStorage.getItem("omfs-mass-export"); // change key per file
+      if (saved) exportOut.value = saved;
+
+      function capitalise(str) {
+        if (!str) return "";
+        return str.charAt(0).toUpperCase() + str.slice(1);
+      }
+
+      function getVal(id) {
+        const el = document.getElementById(id);
+        if (!el) return "";
+        return (el.value || "").trim();
+      }
+
+      function setVal(id, value) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.value = value || "";
+      }
+
+      function getRadioValue(name) {
+        const el = document.querySelector('input[name="' + name + '"]:checked');
+        return el ? el.value.trim() : "";
+      }
+
+      function setRadioGroupValue(name, value) {
+        const radios = document.querySelectorAll('input[name="' + name + '"]');
+        radios.forEach((radio) => {
+          const chip = radio.closest(".chip");
+          if (radio.value === value) {
+            radio.checked = true;
+            if (chip) chip.classList.add("chip--active");
+          } else {
+            radio.checked = false;
+            if (chip) chip.classList.remove("chip--active");
+          }
+        });
+      }
+
+      function clearGroup(name) {
+        setRadioGroupValue(name, "");
+      }
+
+      function gatherFormData() {
+        return {
+          site: getVal("site"),
+          size: getVal("size"),
+          shape: getRadioValue("shape"),
+          surface: getRadioValue("surface"),
+          colour: getRadioValue("colour"),
+          edge: getRadioValue("edge"),
+          number: getRadioValue("number"),
+          distribution: getRadioValue("distribution"),
+          surroundings: getVal("surroundings"),
+          temperature: getRadioValue("temperature"),
+          tenderness: getRadioValue("tenderness"),
+          consistency: getRadioValue("consistency"),
+          compressibility: getRadioValue("compressibility"),
+          fluctuation: getRadioValue("fluctuation"),
+          pulsation: getRadioValue("pulsation"),
+          mobilitySkin: getRadioValue("mobilitySkin"),
+          mobilityDeep: getRadioValue("mobilityDeep"),
+          fixity: getRadioValue("fixity"),
+          attachment: getRadioValue("attachment"),
+          induration: getRadioValue("induration"),
+          transillumination: getRadioValue("transillumination"),
+          percussion: getRadioValue("percussion"),
+          content: getRadioValue("content"),
+          lns: getVal("lns"),
+          nerves: getVal("nerves"),
+          notes: getVal("notes"),
+        };
+      }
+
+      function populateForm(d) {
+        setVal("site", d.site);
+        setVal("size", d.size);
+        setRadioGroupValue("shape", d.shape);
+        setRadioGroupValue("surface", d.surface);
+        setRadioGroupValue("colour", d.colour);
+        setRadioGroupValue("edge", d.edge);
+        setRadioGroupValue("number", d.number);
+        setRadioGroupValue("distribution", d.distribution);
+        setVal("surroundings", d.surroundings);
+        setRadioGroupValue("temperature", d.temperature);
+        setRadioGroupValue("tenderness", d.tenderness);
+        setRadioGroupValue("consistency", d.consistency);
+        setRadioGroupValue("compressibility", d.compressibility);
+        setRadioGroupValue("fluctuation", d.fluctuation);
+        setRadioGroupValue("pulsation", d.pulsation);
+        setRadioGroupValue("mobilitySkin", d.mobilitySkin);
+        setRadioGroupValue("mobilityDeep", d.mobilityDeep);
+        setRadioGroupValue("fixity", d.fixity);
+        setRadioGroupValue("attachment", d.attachment);
+        setRadioGroupValue("induration", d.induration);
+        setRadioGroupValue("transillumination", d.transillumination);
+        setRadioGroupValue("percussion", d.percussion);
+        setRadioGroupValue("content", d.content);
+        setVal("lns", d.lns);
+        setVal("nerves", d.nerves);
+        setVal("notes", d.notes);
+      }
+
+      function resetForm() {
+        document
+          .querySelectorAll("input.exam-input[type='text']")
+          .forEach((el) => (el.value = ""));
+        document
+          .querySelectorAll("textarea.exam-input")
+          .forEach((el) => (el.value = ""));
+        [
+          "shape",
+          "surface",
+          "colour",
+          "edge",
+          "number",
+          "distribution",
+          "temperature",
+          "tenderness",
+          "consistency",
+          "compressibility",
+          "fluctuation",
+          "pulsation",
+          "mobilitySkin",
+          "mobilityDeep",
+          "fixity",
+          "attachment",
+          "induration",
+          "transillumination",
+          "percussion",
+          "content",
+        ].forEach(clearGroup);
+      }
+
+      function buildSummaryFromData(d) {
+        const values = Object.values(d || {});
+        const hasAny = values.some((v) => v && v.toString().trim() !== "");
+        if (!hasAny) return "";
+
+        const lines = [];
+
+        const firstParts = [];
+        firstParts.push(d.number ? d.number.toLowerCase() : "A");
+        if (d.size) firstParts.push(d.size);
+        if (d.consistency) firstParts.push(d.consistency.toLowerCase());
+        if (d.shape) firstParts.push(d.shape.toLowerCase());
+        firstParts.push("swelling");
+        if (d.site) firstParts.push("located at " + d.site);
+
+        let firstSentence = firstParts.join(" ").trim();
+        if (firstSentence && !firstSentence.endsWith(".")) {
+          firstSentence += ".";
+        }
+        if (firstSentence) lines.push(firstSentence);
+
+        const morphParts = [];
+        if (d.surface)
+          morphParts.push(d.surface.toLowerCase() + " surface");
+        if (d.colour)
+          morphParts.push(d.colour.toLowerCase() + " colour");
+        if (d.edge)
+          morphParts.push(d.edge.toLowerCase() + " margins");
+
+        if (morphParts.length) {
+          lines.push(
+            "On inspection, the swelling has " +
+              morphParts.join(", ") +
+              "."
+          );
+        }
+
+        if (d.distribution) {
+          lines.push(
+            "Distribution: " + d.distribution.toLowerCase() + "."
+          );
+        }
+
+        if (d.surroundings) {
+          lines.push(
+            "Surrounding skin/mucosa: " +
+              capitalise(d.surroundings) +
+              "."
+          );
+        }
+
+        const palpLines = [];
+        if (d.temperature) palpLines.push(d.temperature + ".");
+        if (d.tenderness) palpLines.push(d.tenderness + ".");
+        if (d.compressibility)
+          palpLines.push(d.compressibility + ".");
+        if (d.fluctuation) palpLines.push(d.fluctuation + ".");
+        if (d.pulsation) palpLines.push(d.pulsation + ".");
+        if (d.mobilitySkin)
+          palpLines.push(d.mobilitySkin + ".");
+        if (d.mobilityDeep)
+          palpLines.push(d.mobilityDeep + ".");
+        if (d.fixity) palpLines.push("Fixity: " + d.fixity + ".");
+        if (d.attachment)
+          palpLines.push("Attachment: " + d.attachment + ".");
+        if (d.induration)
+          palpLines.push(d.induration + ".");
+
+        if (palpLines.length) {
+          lines.push("");
+          lines.push("Palpation:");
+          palpLines.forEach((l) => lines.push("• " + l));
+        }
+
+        const addLines = [];
+        if (d.transillumination)
+          addLines.push("Transillumination: " + d.transillumination + ".");
+        if (d.percussion)
+          addLines.push("Percussion: " + d.percussion + ".");
+        if (d.content)
+          addLines.push("Aspirate content: " + d.content + ".");
+
+        if (addLines.length) {
+          lines.push("");
+          lines.push("Additional tests:");
+          addLines.forEach((l) => lines.push("• " + l));
+        }
+
+        if (d.lns) {
+          lines.push("");
+          lines.push("Regional lymph nodes:");
+          const lnText = d.lns.trim();
+          lines.push(
+            capitalise(lnText) + (/[.!?]$/.test(lnText) ? "" : ".")
+          );
+        }
+
+        if (d.nerves) {
+          lines.push("");
+          lines.push("Function / nerves:");
+          const nv = d.nerves.trim();
+          lines.push(
+            capitalise(nv) + (/[.!?]$/.test(nv) ? "" : ".")
+          );
+        }
+
+        if (d.notes) {
+          lines.push("");
+          lines.push("Additional remarks:");
+          const n = d.notes.trim();
+          lines.push(
+            capitalise(n) + (/[.!?]$/.test(n) ? "" : ".")
+          );
+        }
+
+        return lines.join("\n");
+      }
+
+      function updateSummary() {
+        const data = gatherFormData();
+        const text = buildSummaryFromData(data);
+
+        if (!text) {
+          summaryEl.textContent =
+            "Start filling the examination table on the left. A structured swelling description for the current lesion will appear here.";
+          summaryEl.classList.add("summary-placeholder");
+        } else {
+          summaryEl.textContent = text;
+          summaryEl.classList.remove("summary-placeholder");
+        }
+      }
+
+      function updateModeLabel() {
+        saveBtn.textContent =
+          currentIndex === null ? "Add lesion" : "Update lesion";
+      }
+
+      function renderLesionList() {
+        lesionListEl.innerHTML = "";
+        if (!lesions.length) {
+          const p = document.createElement("div");
+          p.className = "summary-placeholder";
+          p.style.fontSize = "0.82rem";
+          p.textContent =
+            "No swellings stored yet. Add the current swelling to keep a copy.";
+          lesionListEl.appendChild(p);
+          return;
+        }
+
+        lesions.forEach((lesion, idx) => {
+          const card = document.createElement("div");
+          card.className = "lesion-card";
+          if (idx === currentIndex) {
+            card.classList.add("lesion-card--active");
+          }
+
+          const header = document.createElement("div");
+          header.className = "lesion-header";
+
+          const indexSpan = document.createElement("span");
+          indexSpan.className = "lesion-index";
+          indexSpan.textContent = "#" + (idx + 1);
+
+          const siteSpan = document.createElement("span");
+          siteSpan.className = "lesion-site";
+          siteSpan.textContent = lesion.site || "Site not specified";
+
+          header.appendChild(indexSpan);
+          header.appendChild(siteSpan);
+
+          const snippet = document.createElement("div");
+          snippet.className = "lesion-snippet";
+          const fullSummary = buildSummaryFromData(lesion);
+          const firstLine = (fullSummary || "").split("\n")[0] || "";
+          snippet.textContent = firstLine || "(no summary text)";
+
+          card.appendChild(header);
+          card.appendChild(snippet);
+
+          card.addEventListener("click", () => {
+            currentIndex = idx;
+            populateForm(lesion);
+            updateSummary();
+            updateModeLabel();
+            renderLesionList();
+          });
+
+          lesionListEl.appendChild(card);
+        });
+      }
+
+      function onSaveClick() {
+        const data = gatherFormData();
+        const text = buildSummaryFromData(data);
+        if (!text) return;
+
+        if (currentIndex === null) {
+          lesions.push(data);
+          currentIndex = null;
+          renderLesionList();
+          resetForm();
+          updateSummary();
+        } else {
+          lesions[currentIndex] = data;
+          renderLesionList();
+        }
+        updateModeLabel();
+      }
+
+      function onNewClick() {
+        currentIndex = null;
+        resetForm();
+        updateSummary();
+        renderLesionList();
+        updateModeLabel();
+      }
+
+      function buildExportMarkdown() {
+        if (!lesions.length) return "No stored swellings to export.";
+
+        const lines = [];
+        lines.push("SWELLING / MASS SUMMARY");
+        lines.push("=======================");
+
+        lesions.forEach((d, idx) => {
+          const title = "Lesion " + (idx + 1);
+          lines.push("");
+          lines.push(title);
+          lines.push("-".repeat(title.length));
+
+          lines.push("1. INSPECTION");
+          lines.push("   Site & side        : " + (d.site || "-"));
+          lines.push("   Size (L×W×H)       : " + (d.size || "-"));
+          lines.push("   Shape              : " + (d.shape || "-"));
+          lines.push("   Surface            : " + (d.surface || "-"));
+          lines.push("   Colour             : " + (d.colour || "-"));
+          lines.push("   Edge / Margin      : " + (d.edge || "-"));
+          lines.push("   Number             : " + (d.number || "-"));
+          lines.push("   Distribution       : " + (d.distribution || "-"));
+          lines.push("   Surroundings       : " + (d.surroundings || "-"));
+
+          lines.push("");
+          lines.push("2. PALPATION");
+          lines.push("   Temperature        : " + (d.temperature || "-"));
+          lines.push("   Tenderness         : " + (d.tenderness || "-"));
+          lines.push("   Consistency        : " + (d.consistency || "-"));
+          lines.push("   Compressibility    : " + (d.compressibility || "-"));
+          lines.push("   Fluctuation        : " + (d.fluctuation || "-"));
+          lines.push("   Pulsation          : " + (d.pulsation || "-"));
+          lines.push("   Mobility (skin)    : " + (d.mobilitySkin || "-"));
+          lines.push("   Mobility (deep)    : " + (d.mobilityDeep || "-"));
+          lines.push("   Fixity             : " + (d.fixity || "-"));
+          lines.push("   Attachment         : " + (d.attachment || "-"));
+          lines.push("   Induration         : " + (d.induration || "-"));
+
+          lines.push("");
+          lines.push("3. ADDITIONAL TESTS");
+          lines.push(
+            "   Transillumination  : " + (d.transillumination || "-")
+          );
+          lines.push("   Percussion (bone)  : " + (d.percussion || "-"));
+          lines.push("   Content (aspirate) : " + (d.content || "-"));
+          lines.push("   Regional LNs       : " + (d.lns || "-"));
+          lines.push("   Function / Nerves  : " + (d.nerves || "-"));
+          lines.push("   Additional remarks : " + (d.notes || "-"));
+        });
+
+        return lines.join("\n");
+      }
+
+      function onExportClick() {
+        exportOut.value = buildExportMarkdown();
+        localStorage.setItem('omfs-mass-export', exportOut.value);
+        exportOut.scrollTop = 0;
+      }
+
+      // Chip behaviour (single-choice groups)
+      document.querySelectorAll(".inline-radio").forEach((group) => {
+        group.addEventListener("click", (e) => {
+          const chip = e.target.closest(".chip");
+          if (!chip) return;
+          const input = chip.querySelector("input");
+          if (!input) return;
+
+          group
+            .querySelectorAll(".chip")
+            .forEach((c) => c.classList.remove("chip--active"));
+          chip.classList.add("chip--active");
+          input.checked = true;
+
+          updateSummary();
+        });
+      });
+
+      inputs.forEach((el) => {
+        el.addEventListener("input", updateSummary);
+        el.addEventListener("change", updateSummary);
+      });
+
+      saveBtn.addEventListener("click", onSaveClick);
+      newBtn.addEventListener("click", onNewClick);
+      exportBtn.addEventListener("click", onExportClick);
+
+      updateSummary();
+      updateModeLabel();
+      renderLesionList();
+    })();
+  </script>
+</body>
+</html>

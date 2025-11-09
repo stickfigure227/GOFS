@@ -1,0 +1,1804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dental–Alveolar Trauma · OMFS Helper</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #f7f9fb;
+      --card-bg: #ffffff;
+      --border-soft: #dde3ec;
+      --accent: #1f6feb;
+      --accent-soft: #e3edff;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --radius-lg: 18px;
+      --radius-sm: 8px;
+      --shadow-soft: 0 10px 26px rgba(15, 23, 42, 0.09);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 1.2rem;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #e3ecff 0, #f7f9fb 40%);
+      color: var(--text-main);
+    }
+
+    .app {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 1.4rem;
+      gap: 0.75rem;
+    }
+
+    header h1 {
+      font-size: 1.15rem;
+      margin: 0;
+      letter-spacing: 0.03em;
+    }
+
+    header span {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.8fr) minmax(0, 1.4fr);
+      gap: 1.4rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+      padding: 1.1rem 1.3rem 1rem;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.7rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+    }
+
+    .pill {
+      font-size: 0.7rem;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+    }
+
+    .field {
+      display: grid;
+      grid-template-columns: minmax(140px, 200px) minmax(0, 1fr);
+      column-gap: 0.75rem;
+      align-items: flex-start;
+      font-size: 0.85rem;
+      padding: 0.3rem 0.15rem;
+      border-bottom: 1px dashed #e5e7eb;
+    }
+
+    .field:last-of-type {
+      border-bottom: none;
+    }
+
+    .field label {
+      margin-top: 0.25rem;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .field small {
+      display: block;
+      margin-top: 0.1rem;
+      font-size: 0.7rem;
+      color: #9ca3af;
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+      padding: 0.4rem 0.55rem;
+      font-size: 0.85rem;
+      font-family: inherit;
+      background: #f9fafb;
+      outline: none;
+      transition: border 0.15s ease, box-shadow 0.15s ease,
+        background-color 0.15s ease;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      background: #ffffff;
+      box-shadow: 0 0 0 1px rgba(31, 111, 235, 0.14);
+    }
+
+    textarea {
+      min-height: 52px;
+      resize: vertical;
+    }
+
+    .inline-radio,
+    .inline-multi {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.2rem;
+    }
+
+    .chip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.16rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      background: #f9fafb;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s ease, border 0.15s ease, color 0.15s ease;
+    }
+
+    .chip input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .chip.chip--active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .hidden { display: none; }
+
+    .subsection-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: #9ca3af;
+      margin: 0.5rem 0 0.1rem;
+    }
+
+    .quadrant-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.4rem;
+      margin-top: 0.25rem;
+    }
+
+    .quadrant {
+      border-radius: 10px;
+      border: 1px dashed #e5e7eb;
+      padding: 0.3rem 0.4rem 0.35rem;
+      background: #f9fafb;
+    }
+
+    .quadrant-title {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: #9ca3af;
+      margin-bottom: 0.22rem;
+    }
+
+    .quadrant-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.22rem;
+    }
+
+    .tooth-chip {
+      border-radius: 6px;
+      border: 1px solid var(--border-soft);
+      background: #ffffff;
+      padding: 0.18rem 0.38rem;
+      font-size: 0.72rem;
+      cursor: pointer;
+      min-width: 1.7rem;
+      text-align: center;
+      transition: background 0.15s ease, border 0.15s ease, color 0.15s ease,
+        box-shadow 0.15s ease, transform 0.06s ease;
+    }
+
+    .tooth-chip--active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 2px 6px rgba(31, 111, 235, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.6rem;
+      margin-top: 0.7rem;
+      flex-wrap: wrap;
+    }
+
+    .actions--export {
+      justify-content: flex-start;
+      margin-top: 0.3rem;
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: 1px solid transparent;
+      padding: 0.4rem 0.9rem;
+      font-size: 0.8rem;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: background 0.15s ease, border 0.15s ease,
+        transform 0.06s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(31, 111, 235, 0.45);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 8px 18px rgba(31, 111, 235, 0.55);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: var(--text-muted);
+      border-color: #e5e7eb;
+    }
+
+    .btn-secondary:hover {
+      background: #e5e7eb;
+    }
+
+    .summary-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.6rem;
+      gap: 0.5rem;
+    }
+
+    .summary-header h2 {
+      font-size: 0.95rem;
+      margin: 0;
+    }
+
+    .badge-soft {
+      font-size: 0.7rem;
+      padding: 0.14rem 0.55rem;
+      border-radius: 999px;
+      background: #eef1f6;
+      color: var(--text-muted);
+    }
+
+    #summaryText {
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: var(--text-main);
+      white-space: pre-line;
+      border-radius: 10px;
+      padding: 0.45rem 0.55rem;
+      background: #f9fafb;
+      border: 1px dashed #e5e7eb;
+      min-height: 72px;
+    }
+
+    .summary-placeholder { color: var(--text-muted); }
+
+    .summary-section-label {
+      margin-top: 0.7rem;
+      margin-bottom: 0.25rem;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #9ca3af;
+    }
+
+    .lesion-list {
+      max-height: 220px;
+      overflow: auto;
+      padding-right: 0.2rem;
+    }
+
+    .lesion-card {
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      padding: 0.45rem 0.55rem;
+      margin-bottom: 0.4rem;
+      background: #f9fafb;
+      cursor: pointer;
+      transition: border 0.15s ease, background 0.15s ease,
+        box-shadow 0.15s ease, transform 0.06s ease;
+    }
+
+    .lesion-card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .lesion-card--active {
+      border-color: var(--accent);
+      background: #e8f0ff;
+      box-shadow: 0 4px 12px rgba(31, 111, 235, 0.25);
+    }
+
+    .lesion-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.4rem;
+      align-items: baseline;
+      margin-bottom: 0.2rem;
+    }
+
+    .lesion-index {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .lesion-site {
+      flex: 1;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #111827;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .lesion-snippet {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .export-box {
+      width: 100%;
+      margin-top: 0.4rem;
+      border-radius: 10px;
+      border: 1px dashed #d1d5db;
+      background: #f9fafb;
+      padding: 0.45rem 0.55rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+        "Liberation Mono", "Courier New", monospace;
+      font-size: 0.78rem;
+      min-height: 96px;
+      resize: vertical;
+    }
+
+    .footer-note {
+      margin-top: 0.7rem;
+      font-size: 0.7rem;
+      color: #9ca3af;
+      border-top: 1px dashed #e5e7eb;
+      padding-top: 0.4rem;
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      body { padding: 0.9rem; }
+      header { flex-direction: column; align-items: flex-start; }
+      .card { padding: 0.9rem; }
+      .field { grid-template-columns: 1fr; row-gap: 0.2rem; }
+      .lesion-list { max-height: 180px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Dental–Alveolar Trauma Examination</h1>
+      <span>FDI site first · then trauma details · markdown + shorthand</span>
+    </header>
+
+    <main class="layout">
+      <!-- LEFT: FORM -->
+      <section class="card">
+        <div class="section-title">
+          <span class="pill">Site</span>
+          <span>Tap tooth/teeth · FDI</span>
+        </div>
+
+        <div class="field">
+          <label>
+            Teeth (FDI)
+            <small>Tap to select one or more involved teeth. Other fields appear after a tooth is selected.</small>
+          </label>
+          <div>
+            <div class="quadrant-grid" id="toothChart">
+              <div class="quadrant" data-quadrant="1">
+                <div class="quadrant-title">Q1 (18–11)</div>
+                <div class="quadrant-row">
+                  <button type="button" class="tooth-chip" data-tooth="18">18</button>
+                  <button type="button" class="tooth-chip" data-tooth="17">17</button>
+                  <button type="button" class="tooth-chip" data-tooth="16">16</button>
+                  <button type="button" class="tooth-chip" data-tooth="15">15</button>
+                  <button type="button" class="tooth-chip" data-tooth="14">14</button>
+                  <button type="button" class="tooth-chip" data-tooth="13">13</button>
+                  <button type="button" class="tooth-chip" data-tooth="12">12</button>
+                  <button type="button" class="tooth-chip" data-tooth="11">11</button>
+                </div>
+              </div>
+              <div class="quadrant" data-quadrant="2">
+                <div class="quadrant-title">Q2 (21–28)</div>
+                <div class="quadrant-row">
+                  <button type="button" class="tooth-chip" data-tooth="21">21</button>
+                  <button type="button" class="tooth-chip" data-tooth="22">22</button>
+                  <button type="button" class="tooth-chip" data-tooth="23">23</button>
+                  <button type="button" class="tooth-chip" data-tooth="24">24</button>
+                  <button type="button" class="tooth-chip" data-tooth="25">25</button>
+                  <button type="button" class="tooth-chip" data-tooth="26">26</button>
+                  <button type="button" class="tooth-chip" data-tooth="27">27</button>
+                  <button type="button" class="tooth-chip" data-tooth="28">28</button>
+                </div>
+              </div>
+              <div class="quadrant" data-quadrant="3">
+                <div class="quadrant-title">Q3 (38–31)</div>
+                <div class="quadrant-row">
+                  <button type="button" class="tooth-chip" data-tooth="38">38</button>
+                  <button type="button" class="tooth-chip" data-tooth="37">37</button>
+                  <button type="button" class="tooth-chip" data-tooth="36">36</button>
+                  <button type="button" class="tooth-chip" data-tooth="35">35</button>
+                  <button type="button" class="tooth-chip" data-tooth="34">34</button>
+                  <button type="button" class="tooth-chip" data-tooth="33">33</button>
+                  <button type="button" class="tooth-chip" data-tooth="32">32</button>
+                  <button type="button" class="tooth-chip" data-tooth="31">31</button>
+                </div>
+              </div>
+              <div class="quadrant" data-quadrant="4">
+                <div class="quadrant-title">Q4 (41–48)</div>
+                <div class="quadrant-row">
+                  <button type="button" class="tooth-chip" data-tooth="41">41</button>
+                  <button type="button" class="tooth-chip" data-tooth="42">42</button>
+                  <button type="button" class="tooth-chip" data-tooth="43">43</button>
+                  <button type="button" class="tooth-chip" data-tooth="44">44</button>
+                  <button type="button" class="tooth-chip" data-tooth="45">45</button>
+                  <button type="button" class="tooth-chip" data-tooth="46">46</button>
+                  <button type="button" class="tooth-chip" data-tooth="47">47</button>
+                  <button type="button" class="tooth-chip" data-tooth="48">48</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- REST OF FORM (hidden until site selected) -->
+        <div id="restOfForm" class="hidden">
+          <div class="section-title" style="margin-top:0.9rem;">
+            <span class="pill">Inspection</span>
+            <span>Craze · fracture · displacement</span>
+          </div>
+
+          <div class="field">
+            <label>Craze line</label>
+            <div class="inline-radio">
+              <label class="chip">
+                <input type="radio" name="crazeLine" value="Absent" class="exam-input" />
+                No
+              </label>
+              <label class="chip">
+                <input type="radio" name="crazeLine" value="Present" class="exam-input" />
+                Yes
+              </label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Discontinuity (fracture)</label>
+            <div class="inline-radio">
+              <label class="chip">
+                <input type="radio" name="discontinuity" value="No" class="exam-input" />
+                No
+              </label>
+              <label class="chip">
+                <input type="radio" name="discontinuity" value="Yes" class="exam-input" />
+                Yes
+              </label>
+            </div>
+          </div>
+
+          <!-- FRACTURE DETAILS -->
+          <div id="fractureDetails" class="field hidden" style="border-top:1px dashed #e5e7eb;">
+            <label>
+              Fracture details
+              <small>type(s), level, direction &amp; exposure</small>
+            </label>
+            <div>
+              <div class="subsection-label">Type (multi-select)</div>
+              <div class="inline-multi">
+                <label class="chip">
+                  <input type="checkbox" name="fractureType" value="Enamel-only" class="exam-input" />
+                  Enamel-only
+                </label>
+                <label class="chip">
+                  <input type="checkbox" name="fractureType" value="Crown" class="exam-input" />
+                  Crown
+                </label>
+                <label class="chip">
+                  <input type="checkbox" name="fractureType" value="Crown-root" class="exam-input" />
+                  Crown-root
+                </label>
+                <label class="chip">
+                  <input type="checkbox" name="fractureType" value="Root" class="exam-input" />
+                  Root
+                </label>
+              </div>
+
+              <div id="crownLevelField" class="hidden" style="margin-top:0.45rem;">
+                <div id="crownLevelLabel" class="subsection-label">
+                  Crown level (incisal / occlusal / middle / cervical)
+                </div>
+                <div class="inline-radio">
+                  <label class="chip">
+                    <input type="radio" name="crownLevel" value="Incisal/occlusal" class="exam-input" />
+                    Incisal/occlusal
+                  </label>
+                  <label class="chip">
+                    <input type="radio" name="crownLevel" value="Middle third" class="exam-input" />
+                    Middle
+                  </label>
+                  <label class="chip">
+                    <input type="radio" name="crownLevel" value="Cervical third" class="exam-input" />
+                    Cervical
+                  </label>
+                </div>
+              </div>
+
+              <div id="crownRootField" class="hidden" style="margin-top:0.45rem;">
+                <div class="subsection-label">Crown-root level</div>
+                <div class="inline-radio">
+                  <label class="chip">
+                    <input type="radio" name="crownRootLevel" value="Supraalveolar" class="exam-input" />
+                    Supraalveolar
+                  </label>
+                  <label class="chip">
+                    <input type="radio" name="crownRootLevel" value="Subalveolar" class="exam-input" />
+                    Subalveolar
+                  </label>
+                </div>
+              </div>
+
+              <div id="rootLevelField" class="hidden" style="margin-top:0.45rem;">
+                <div class="subsection-label">Root level</div>
+                <div class="inline-radio">
+                  <label class="chip">
+                    <input type="radio" name="rootLevel" value="Cervical third" class="exam-input" />
+                    Cervical
+                  </label>
+                  <label class="chip">
+                    <input type="radio" name="rootLevel" value="Middle third" class="exam-input" />
+                    Middle
+                  </label>
+                  <label class="chip">
+                    <input type="radio" name="rootLevel" value="Apical third" class="exam-input" />
+                    Apical
+                  </label>
+                </div>
+              </div>
+
+              <div style="margin-top:0.55rem;">
+                <div class="subsection-label">Direction</div>
+                <div class="inline-radio">
+                  <label class="chip">
+                    <input type="radio" name="fractureDirection" value="Horizontal" class="exam-input" />
+                    Horizontal
+                  </label>
+                  <label class="chip">
+                    <input type="radio" name="fractureDirection" value="Oblique" class="exam-input" />
+                    Oblique
+                  </label>
+                  <label class="chip">
+                    <input type="radio" name="fractureDirection" value="Vertical" class="exam-input" />
+                    Vertical
+                  </label>
+                </div>
+              </div>
+
+              <div style="margin-top:0.55rem;">
+                <div class="subsection-label">Exposing</div>
+                <div class="inline-radio">
+                  <label class="chip">
+                    <input type="radio" name="exposure" value="Enamel" class="exam-input" />
+                    Enamel
+                  </label>
+                  <label class="chip">
+                    <input type="radio" name="exposure" value="Dentin" class="exam-input" />
+                    Dentin
+                  </label>
+                  <label class="chip">
+                    <input type="radio" name="exposure" value="Pulp" class="exam-input" />
+                    Pulp
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- DISPLACEMENT -->
+          <div class="field">
+            <label>
+              Displacement – horizontal
+              <small>labels adapt to anterior/posterior + upper/lower mix</small>
+            </label>
+            <div class="inline-radio">
+              <label class="chip">
+                <input type="radio" name="displacementHorizontal" value="facial" class="exam-input" />
+                <span class="horiz-facial-label">Labial/buccal</span>
+              </label>
+              <label class="chip">
+                <input type="radio" name="displacementHorizontal" value="lingual" class="exam-input" />
+                <span class="horiz-lingual-label">Palatal/lingual</span>
+              </label>
+              <label class="chip">
+                <input type="radio" name="displacementHorizontal" value="none" class="exam-input" />
+                None
+              </label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Displacement – vertical</label>
+            <div class="inline-radio">
+              <label class="chip">
+                <input type="radio" name="displacementVertical" value="none" class="exam-input" />
+                None
+              </label>
+              <label class="chip">
+                <input type="radio" name="displacementVertical" value="extruded" class="exam-input" />
+                Extruded
+              </label>
+              <label class="chip">
+                <input type="radio" name="displacementVertical" value="intruded" class="exam-input" />
+                Intruded
+              </label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="occlusion">
+              Occlusal disturbance
+              <small>free text</small>
+            </label>
+            <textarea id="occlusion" class="exam-input"></textarea>
+          </div>
+
+          <div class="field">
+            <label>Avulsed</label>
+            <div class="inline-radio">
+              <label class="chip">
+                <input type="radio" name="avulsed" value="No" class="exam-input" />
+                No
+              </label>
+              <label class="chip">
+                <input type="radio" name="avulsed" value="Yes" class="exam-input" />
+                Yes
+              </label>
+            </div>
+          </div>
+
+          <div class="section-title" style="margin-top:0.9rem;">
+            <span class="pill">Palpation</span>
+            <span>Tenderness · mobility · alveolus</span>
+          </div>
+
+          <div class="field">
+            <label>Tenderness</label>
+            <div class="inline-radio">
+              <label class="chip">
+                <input type="radio" name="tenderness" value="No tenderness" class="exam-input" />
+                No
+              </label>
+              <label class="chip">
+                <input type="radio" name="tenderness" value="Tender" class="exam-input" />
+                Yes
+              </label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Mobility</label>
+            <div>
+              <div class="inline-radio">
+                <label class="chip">
+                  <input type="radio" name="mobility" value="Immobile" class="exam-input" />
+                  Immobile
+                </label>
+                <label class="chip">
+                  <input type="radio" name="mobility" value="Physiological mobility" class="exam-input" />
+                  Physiological
+                </label>
+                <label class="chip">
+                  <input type="radio" name="mobility" value="Increased mobility" class="exam-input" />
+                  Increased
+                </label>
+                <label class="chip">
+                  <input type="radio" name="mobility" value="Segmental mobility" class="exam-input" />
+                  Segmental
+                </label>
+              </div>
+
+              <div id="mobilityGradeField" class="hidden" style="margin-top:0.4rem;">
+                <div class="subsection-label">Grade (if increased)</div>
+                <div class="inline-radio">
+                  <label class="chip">
+                    <input type="radio" name="mobilityGrade" value="Grade I" class="exam-input" />
+                    Grade I
+                  </label>
+                  <label class="chip">
+                    <input type="radio" name="mobilityGrade" value="Grade II" class="exam-input" />
+                    Grade II
+                  </label>
+                  <label class="chip">
+                    <input type="radio" name="mobilityGrade" value="Grade III" class="exam-input" />
+                    Grade III
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Alveolus discontinuity</label>
+            <div class="inline-radio">
+              <label class="chip">
+                <input type="radio" name="alveolusSide" value="none" class="exam-input" />
+                None
+              </label>
+              <label class="chip">
+                <input type="radio" name="alveolusSide" value="facial" class="exam-input" />
+                <span class="alveolus-facial-label">Labial/buccal</span>
+              </label>
+              <label class="chip">
+                <input type="radio" name="alveolusSide" value="lingual" class="exam-input" />
+                <span class="alveolus-lingual-label">Lingual/palatal</span>
+              </label>
+              <label class="chip">
+                <input type="radio" name="alveolusSide" value="through" class="exam-input" />
+                Through-and-through
+              </label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Root bulging</label>
+            <div class="inline-radio">
+              <label class="chip">
+                <input type="radio" name="rootBulging" value="No root bulging" class="exam-input" />
+                No
+              </label>
+              <label class="chip">
+                <input type="radio" name="rootBulging" value="Root bulging present" class="exam-input" />
+                Yes
+              </label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Bleeding from gingival sulcus</label>
+            <div class="inline-radio">
+              <label class="chip">
+                <input
+                  type="radio"
+                  name="sulcusBleeding"
+                  value="No bleeding from gingival sulcus"
+                  class="exam-input"
+                />
+                No
+              </label>
+              <label class="chip">
+                <input
+                  type="radio"
+                  name="sulcusBleeding"
+                  value="Bleeding from gingival sulcus present"
+                  class="exam-input"
+                />
+                Yes
+              </label>
+            </div>
+          </div>
+
+          <div class="section-title" style="margin-top:0.9rem;">
+            <span class="pill">Percussion</span>
+            <span>Tenderness · sound</span>
+          </div>
+
+          <div class="field">
+            <label>Percussion tenderness</label>
+            <div>
+              <div class="inline-radio">
+                <label class="chip">
+                  <input
+                    type="radio"
+                    name="percussionTender"
+                    value="No percussion tenderness"
+                    class="exam-input"
+                  />
+                  No
+                </label>
+                <label class="chip">
+                  <input
+                    type="radio"
+                    name="percussionTender"
+                    value="Percussion tenderness present"
+                    class="exam-input"
+                  />
+                  Yes
+                </label>
+              </div>
+
+              <div id="percussionForceField" class="hidden" style="margin-top:0.4rem;">
+                <div class="subsection-label">Tenderness force</div>
+                <div class="inline-radio">
+                  <label class="chip">
+                    <input
+                      type="radio"
+                      name="percussionForce"
+                      value="Tough touch"
+                      class="exam-input"
+                    />
+                    Tough
+                  </label>
+                  <label class="chip">
+                    <input
+                      type="radio"
+                      name="percussionForce"
+                      value="Light tap"
+                      class="exam-input"
+                    />
+                    Light tap
+                  </label>
+                  <label class="chip">
+                    <input
+                      type="radio"
+                      name="percussionForce"
+                      value="Full percussion"
+                      class="exam-input"
+                    />
+                    Percussion
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Percussion sound</label>
+            <div class="inline-radio">
+              <label class="chip">
+                <input type="radio" name="percussionSound" value="Normal" class="exam-input" />
+                Normal
+              </label>
+              <label class="chip">
+                <input type="radio" name="percussionSound" value="Metallic" class="exam-input" />
+                Metallic
+              </label>
+            </div>
+          </div>
+
+          <div class="section-title" style="margin-top:0.9rem;">
+            <span class="pill">Additional</span>
+            <span>Hypersensitivity · EPT · radiograph</span>
+          </div>
+
+          <div class="field">
+            <label for="additional">
+              Additional features
+              <small>air/cold/sweet sensitivity, EPT, radiograph angle &amp; findings</small>
+            </label>
+            <textarea id="additional" class="exam-input"></textarea>
+          </div>
+
+          <div class="actions">
+            <button id="newRecord" type="button" class="btn btn-secondary">
+              New record
+            </button>
+            <button id="saveRecord" type="button" class="btn btn-primary">
+              Add record
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: SUMMARY + LIST + EXPORT -->
+      <section class="card">
+        <div class="summary-header">
+          <h2>Current trauma · structured text</h2>
+          <span class="badge-soft">Live preview · copy into notes</span>
+        </div>
+        <div id="summaryText" class="summary-placeholder">
+          Select tooth/teeth on the left. After that, trauma fields will appear and a structured description will be generated here.
+        </div>
+
+        <div class="summary-section-label">Stored records</div>
+        <div id="recordList" class="lesion-list"></div>
+
+        <div class="summary-section-label">Export</div>
+        <div class="actions actions--export">
+          <button id="exportMarkdown" type="button" class="btn btn-secondary">
+            Generate Markdown / ASCII
+          </button>
+        </div>
+        <textarea
+          id="exportOutput"
+          class="export-box"
+          readonly
+          placeholder="Exported markdown/ascii (all stored dental–alveolar trauma records, including shorthand DA# narrative) will appear here for copy/paste."
+        ></textarea>
+
+        <div class="footer-note">
+          Tip: site first, then findings. Click a stored record to load it for editing. “Add record” saves a new copy (or updates if editing).
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const summaryEl = document.getElementById("summaryText");
+      const recordListEl = document.getElementById("recordList");
+      const saveBtn = document.getElementById("saveRecord");
+      const newBtn = document.getElementById("newRecord");
+      const exportBtn = document.getElementById("exportMarkdown");
+      const exportOut = document.getElementById("exportOutput");
+      const inputs = document.querySelectorAll(".exam-input");
+      const toothButtons = document.querySelectorAll(".tooth-chip");
+      const restOfForm = document.getElementById("restOfForm");
+
+      const fractureDetailsEl = document.getElementById("fractureDetails");
+      const crownLevelField = document.getElementById("crownLevelField");
+      const crownRootField = document.getElementById("crownRootField");
+      const rootLevelField = document.getElementById("rootLevelField");
+      const crownLevelLabel = document.getElementById("crownLevelLabel");
+      const mobilityGradeField = document.getElementById("mobilityGradeField");
+      const percussionForceField = document.getElementById("percussionForceField");
+
+      const horizFacialLabel = document.querySelector(".horiz-facial-label");
+      const horizLingualLabel = document.querySelector(".horiz-lingual-label");
+      const alveolusFacialLabel = document.querySelector(".alveolus-facial-label");
+      const alveolusLingualLabel = document.querySelector(".alveolus-lingual-label");
+
+      let records = [];
+      let currentIndex = null;
+
+      const saved = localStorage.getItem("omfs-iadt-export"); // change key per file
+      if (saved) exportOut.value = saved;
+
+
+      function capitalise(str) {
+        if (!str) return "";
+        return str.charAt(0).toUpperCase() + str.slice(1);
+      }
+
+      function getSelectedTeeth() {
+        const arr = [];
+        toothButtons.forEach((btn) => {
+          if (btn.classList.contains("tooth-chip--active")) {
+            arr.push(btn.getAttribute("data-tooth"));
+          }
+        });
+        return arr.sort((a, b) => parseInt(a) - parseInt(b));
+      }
+
+      function setSelectedTeeth(teeth) {
+        toothButtons.forEach((btn) => {
+          const t = btn.getAttribute("data-tooth");
+          if (teeth && teeth.includes(t)) {
+            btn.classList.add("tooth-chip--active");
+          } else {
+            btn.classList.remove("tooth-chip--active");
+          }
+        });
+        updateDynamicLabels();
+        updateFormVisibility();
+      }
+
+      function isAnteriorTooth(tooth) {
+        const n = parseInt(tooth, 10);
+        if (isNaN(n)) return false;
+        const second = n % 10;
+        return second >= 1 && second <= 3;
+      }
+
+      function isUpperTooth(tooth) {
+        const n = parseInt(tooth, 10);
+        if (isNaN(n)) return false;
+        const first = Math.floor(n / 10);
+        return first === 1 || first === 2;
+      }
+
+      function computeFacialTerm() {
+        const teeth = getSelectedTeeth();
+        if (!teeth.length) return "labial/buccal";
+
+        let hasAnterior = false;
+        let hasPosterior = false;
+        teeth.forEach((t) => {
+          if (isAnteriorTooth(t)) hasAnterior = true;
+          else hasPosterior = true;
+        });
+
+        if (hasAnterior && !hasPosterior) return "labial";
+        if (hasPosterior && !hasAnterior) return "buccal";
+        return "facial";
+      }
+
+      function computeLingualTerm() {
+        const teeth = getSelectedTeeth();
+        if (!teeth.length) return "palatal/lingual";
+
+        let hasUpper = false;
+        let hasLower = false;
+        teeth.forEach((t) => {
+          if (isUpperTooth(t)) hasUpper = true;
+          else hasLower = true;
+        });
+
+        if (hasUpper && !hasLower) return "palatal";
+        if (hasLower && !hasUpper) return "lingual";
+        // if both upper + lower -> use lingual
+        return "lingual";
+      }
+
+      function updateDynamicLabels() {
+        const facial = computeFacialTerm();
+        const lingual = computeLingualTerm();
+
+        if (horizFacialLabel) {
+          horizFacialLabel.textContent =
+            facial.charAt(0).toUpperCase() + facial.slice(1);
+        }
+        if (horizLingualLabel) {
+          if (lingual === "palatal/lingual") {
+            horizLingualLabel.textContent = "Palatal/lingual";
+          } else {
+            horizLingualLabel.textContent =
+              (lingual === "palatal" ? "Palatal" : "Lingual");
+          }
+        }
+        if (alveolusFacialLabel) {
+          alveolusFacialLabel.textContent =
+            facial.charAt(0).toUpperCase() + facial.slice(1);
+        }
+        if (alveolusLingualLabel) {
+          alveolusLingualLabel.textContent =
+            lingual.charAt(0).toUpperCase() + lingual.slice(1);
+        }
+      }
+
+      function updateFormVisibility() {
+        const teeth = getSelectedTeeth();
+        if (teeth.length) {
+          restOfForm.classList.remove("hidden");
+        } else {
+          restOfForm.classList.add("hidden");
+        }
+      }
+
+      function getRadioValue(name) {
+        const el = document.querySelector('input[name="' + name + '"]:checked');
+        return el ? el.value.trim() : "";
+      }
+
+      function getMultiValues(name) {
+        const els = document.querySelectorAll('input[name="' + name + '"]:checked');
+        return Array.from(els).map((el) => el.value.trim());
+      }
+
+      function setRadioGroupValue(name, value) {
+        const radios = document.querySelectorAll('input[name="' + name + '"]');
+        radios.forEach((radio) => {
+          const chip = radio.closest(".chip");
+          if (radio.value === value) {
+            radio.checked = true;
+            if (chip) chip.classList.add("chip--active");
+          } else {
+            radio.checked = false;
+            if (chip) chip.classList.remove("chip--active");
+          }
+        });
+      }
+
+      function setMultiGroupValues(name, values) {
+        const radios = document.querySelectorAll('input[name="' + name + '"]');
+        radios.forEach((radio) => {
+          const chip = radio.closest(".chip");
+          const checked = values && values.includes(radio.value);
+          radio.checked = checked;
+          if (chip) chip.classList.toggle("chip--active", checked);
+        });
+      }
+
+      function clearGroup(name) {
+        setRadioGroupValue(name, "");
+      }
+
+      function getVal(id) {
+        const el = document.getElementById(id);
+        if (!el) return "";
+        return (el.value || "").trim();
+      }
+
+      function setVal(id, value) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.value = value || "";
+      }
+
+      function gatherFormData() {
+        const teeth = getSelectedTeeth();
+        const fractureTypes = getMultiValues("fractureType");
+        const dispHorizOpt = getRadioValue("displacementHorizontal");
+        const dispVertOpt = getRadioValue("displacementVertical");
+        const alveolusSideOpt = getRadioValue("alveolusSide");
+
+        let displacementHorizontal = "";
+        if (dispHorizOpt === "facial") {
+          displacementHorizontal = computeFacialTerm();
+        } else if (dispHorizOpt === "lingual") {
+          displacementHorizontal = computeLingualTerm();
+        }
+
+        let displacementVertical = "";
+        if (dispVertOpt === "extruded") displacementVertical = "extruded";
+        if (dispVertOpt === "intruded") displacementVertical = "intruded";
+
+        let alveolus = "";
+        if (alveolusSideOpt === "facial") {
+          alveolus = computeFacialTerm() + " alveolar discontinuity";
+        } else if (alveolusSideOpt === "lingual") {
+          alveolus = computeLingualTerm() + " alveolar discontinuity";
+        } else if (alveolusSideOpt === "through") {
+          alveolus = "through-and-through alveolar discontinuity";
+        }
+
+        return {
+          teeth,
+          crazeLine: getRadioValue("crazeLine"),
+          discontinuity: getRadioValue("discontinuity"),
+          fractureTypes,
+          crownLevel: getRadioValue("crownLevel"),
+          crownRootLevel: getRadioValue("crownRootLevel"),
+          rootLevel: getRadioValue("rootLevel"),
+          fractureDirection: getRadioValue("fractureDirection"),
+          exposure: getRadioValue("exposure"),
+          displacementHorizontalOpt: dispHorizOpt,
+          displacementHorizontal,
+          displacementVerticalOpt: dispVertOpt,
+          displacementVertical,
+          occlusion: getVal("occlusion"),
+          avulsed: getRadioValue("avulsed"),
+          tenderness: getRadioValue("tenderness"),
+          mobility: getRadioValue("mobility"),
+          mobilityGrade: getRadioValue("mobilityGrade"),
+          alveolusSideOpt,
+          alveolus,
+          rootBulging: getRadioValue("rootBulging"),
+          sulcusBleeding: getRadioValue("sulcusBleeding"),
+          percussionTender: getRadioValue("percussionTender"),
+          percussionForce: getRadioValue("percussionForce"),
+          percussionSound: getRadioValue("percussionSound"),
+          additional: getVal("additional"),
+        };
+      }
+
+      function populateForm(d) {
+        setSelectedTeeth(d.teeth || []);
+        setRadioGroupValue("crazeLine", d.crazeLine);
+        setRadioGroupValue("discontinuity", d.discontinuity);
+        setMultiGroupValues("fractureType", d.fractureTypes || []);
+        setRadioGroupValue("crownLevel", d.crownLevel);
+        setRadioGroupValue("crownRootLevel", d.crownRootLevel);
+        setRadioGroupValue("rootLevel", d.rootLevel);
+        setRadioGroupValue("fractureDirection", d.fractureDirection);
+        setRadioGroupValue("exposure", d.exposure);
+        setRadioGroupValue("displacementHorizontal", d.displacementHorizontalOpt || "");
+        setRadioGroupValue("displacementVertical", d.displacementVerticalOpt || "");
+        setVal("occlusion", d.occlusion);
+        setRadioGroupValue("avulsed", d.avulsed);
+        setRadioGroupValue("tenderness", d.tenderness);
+        setRadioGroupValue("mobility", d.mobility);
+        setRadioGroupValue("mobilityGrade", d.mobilityGrade);
+        setRadioGroupValue("alveolusSide", d.alveolusSideOpt || "");
+        setRadioGroupValue("rootBulging", d.rootBulging);
+        setRadioGroupValue("sulcusBleeding", d.sulcusBleeding);
+        setRadioGroupValue("percussionTender", d.percussionTender);
+        setRadioGroupValue("percussionForce", d.percussionForce);
+        setRadioGroupValue("percussionSound", d.percussionSound);
+        setVal("additional", d.additional);
+        updateConditionalSections();
+      }
+
+      function resetForm() {
+        setSelectedTeeth([]);
+        document
+          .querySelectorAll("input.exam-input[type='text']")
+          .forEach((el) => (el.value = ""));
+        document
+          .querySelectorAll("textarea.exam-input")
+          .forEach((el) => (el.value = ""));
+        [
+          "crazeLine",
+          "discontinuity",
+          "fractureType",
+          "crownLevel",
+          "crownRootLevel",
+          "rootLevel",
+          "fractureDirection",
+          "exposure",
+          "displacementHorizontal",
+          "displacementVertical",
+          "avulsed",
+          "tenderness",
+          "mobility",
+          "mobilityGrade",
+          "alveolusSide",
+          "rootBulging",
+          "sulcusBleeding",
+          "percussionTender",
+          "percussionForce",
+          "percussionSound",
+        ].forEach(clearGroup);
+        setMultiGroupValues("fractureType", []);
+        updateConditionalSections();
+        updateFormVisibility();
+      }
+
+      function updateConditionalSections() {
+        const disc = getRadioValue("discontinuity");
+        if (disc === "Yes") {
+          fractureDetailsEl.classList.remove("hidden");
+        } else {
+          fractureDetailsEl.classList.add("hidden");
+          ["fractureType","crownLevel","crownRootLevel","rootLevel","fractureDirection","exposure"]
+            .forEach(clearGroup);
+          setMultiGroupValues("fractureType", []);
+        }
+
+        const types = getMultiValues("fractureType");
+        crownLevelField.classList.add("hidden");
+        crownRootField.classList.add("hidden");
+        rootLevelField.classList.add("hidden");
+        if (types.includes("Crown")) {
+          crownLevelField.classList.remove("hidden");
+        }
+        if (types.includes("Crown-root")) {
+          crownRootField.classList.remove("hidden");
+        }
+        if (types.includes("Root")) {
+          rootLevelField.classList.remove("hidden");
+        }
+
+        const mob = getRadioValue("mobility");
+        if (mob === "Increased mobility") {
+          mobilityGradeField.classList.remove("hidden");
+        } else {
+          mobilityGradeField.classList.add("hidden");
+          clearGroup("mobilityGrade");
+        }
+
+        const pTender = getRadioValue("percussionTender");
+        if (pTender === "Percussion tenderness present") {
+          percussionForceField.classList.remove("hidden");
+        } else {
+          percussionForceField.classList.add("hidden");
+          clearGroup("percussionForce");
+        }
+      }
+
+      function buildSummaryFromData(d) {
+        const values = Object.values(d || {});
+        const hasAny = values.some((v) => {
+          if (Array.isArray(v)) return v.length > 0;
+          return v && v.toString().trim() !== "";
+        });
+        if (!hasAny) return "";
+
+        const lines = [];
+
+        if (d.teeth && d.teeth.length) {
+          const list = d.teeth.join(", ");
+          lines.push(
+            "Dental–alveolar trauma involving tooth" +
+              (d.teeth.length > 1 ? "/teeth " : " ") +
+              list +
+              "."
+          );
+        } else {
+          lines.push("Dental–alveolar trauma noted.");
+        }
+
+        if (d.crazeLine) {
+          lines.push("Craze line: " + d.crazeLine.toLowerCase() + ".");
+        }
+
+        if (d.discontinuity === "Yes") {
+          const parts = [];
+          if (d.fractureTypes && d.fractureTypes.length) {
+            parts.push(d.fractureTypes.join(", ") + " fracture(s)");
+          }
+          if (d.crownLevel) {
+            parts.push("crown " + d.crownLevel.toLowerCase());
+          }
+          if (d.crownRootLevel) {
+            parts.push("crown-root " + d.crownRootLevel.toLowerCase());
+          }
+          if (d.rootLevel) {
+            parts.push("root " + d.rootLevel.toLowerCase());
+          }
+          if (d.fractureDirection) {
+            parts.push(d.fractureDirection.toLowerCase());
+          }
+          if (d.exposure) {
+            parts.push("exposing " + d.exposure.toLowerCase());
+          }
+          if (parts.length) {
+            lines.push("Fracture: " + capitalise(parts.join(", ")) + ".");
+          } else {
+            lines.push("Fracture: present.");
+          }
+        } else if (d.discontinuity === "No") {
+          lines.push("No obvious fracture discontinuity.");
+        }
+
+        const dispParts = [];
+        if (d.displacementHorizontal) {
+          dispParts.push(d.displacementHorizontal.toLowerCase());
+        }
+        if (d.displacementVertical) {
+          dispParts.push(d.displacementVertical.toLowerCase());
+        }
+        if (dispParts.length) {
+          lines.push("Displacement: " + capitalise(dispParts.join(", ")) + ".");
+        }
+
+        if (d.occlusion) {
+          const o = d.occlusion.trim();
+          lines.push(
+            "Occlusal disturbance: " +
+              capitalise(o) +
+              (/[.!?]$/.test(o) ? "" : ".")
+          );
+        }
+
+        if (d.avulsed === "Yes") {
+          lines.push("Tooth avulsed.");
+        }
+
+        const palpLines = [];
+        if (d.tenderness) palpLines.push("Tenderness: " + d.tenderness + ".");
+        if (d.mobility) palpLines.push("Mobility: " + d.mobility + ".");
+        if (d.mobility === "Increased mobility" && d.mobilityGrade) {
+          palpLines.push("Mobility grade: " + d.mobilityGrade + ".");
+        }
+        if (d.alveolus) palpLines.push("Alveolus: " + d.alveolus + ".");
+        if (d.rootBulging) palpLines.push("Root bulging: " + d.rootBulging + ".");
+        if (d.sulcusBleeding)
+          palpLines.push("Gingival sulcus bleeding: " + d.sulcusBleeding + ".");
+
+        if (palpLines.length) {
+          lines.push("");
+          lines.push("Palpation:");
+          palpLines.forEach((l) => lines.push("• " + l));
+        }
+
+        const percLines = [];
+        if (d.percussionTender)
+          percLines.push("Tenderness: " + d.percussionTender + ".");
+        if (d.percussionTender === "Percussion tenderness present" && d.percussionForce) {
+          percLines.push("Tender at: " + d.percussionForce + ".");
+        }
+        if (d.percussionSound)
+          percLines.push("Sound: " + d.percussionSound.toLowerCase() + ".");
+
+        if (percLines.length) {
+          lines.push("");
+          lines.push("Percussion:");
+          percLines.forEach((l) => lines.push("• " + l));
+        }
+
+        if (d.additional) {
+          const a = d.additional.trim();
+          lines.push("");
+          lines.push("Additional features:");
+          lines.push(
+            capitalise(a) + (/[.!?]$/.test(a) ? "" : ".")
+          );
+        }
+
+        return lines.join("\n");
+      }
+
+      function buildShorthandFromData(d, idx) {
+        const lines = [];
+        const num = idx + 1;
+        lines.push("Dental-alveolar #" + num + ":");
+
+        if (d.teeth && d.teeth.length) {
+          lines.push("- Site: teeth " + d.teeth.join(", ") + ".");
+        }
+
+        if (d.crazeLine) {
+          const sign = d.crazeLine === "Present" ? "+ve" : "-ve";
+          lines.push("- Craze line: " + sign + ".");
+        }
+
+        if (d.avulsed) {
+          lines.push("- Avulsed: " + d.avulsed.toLowerCase() + ".");
+        }
+
+        if (d.discontinuity === "Yes") {
+          const parts = [];
+          if (d.fractureDirection) parts.push(d.fractureDirection.toLowerCase());
+          if (d.fractureTypes && d.fractureTypes.length) {
+            parts.push(d.fractureTypes.join("/").toLowerCase());
+          }
+          const levels = [];
+          if (d.crownLevel) levels.push("crown " + d.crownLevel.toLowerCase());
+          if (d.crownRootLevel) levels.push("CR " + d.crownRootLevel.toLowerCase());
+          if (d.rootLevel) levels.push("root " + d.rootLevel.toLowerCase());
+          let line = "- Fx: ";
+          if (parts.length) line += parts.join(" ") + " discontinuity";
+          else line += "discontinuity";
+          if (levels.length) line += " at " + levels.join(", ");
+          if (d.exposure) line += " exposing " + d.exposure.toLowerCase();
+          line += ".";
+          lines.push(line);
+        }
+
+        if (d.displacementHorizontal || d.displacementVertical) {
+          const horiz = d.displacementHorizontal ? d.displacementHorizontal : "nil";
+          const vert = d.displacementVertical ? d.displacementVertical : "nil";
+          lines.push(
+            "- Displaced: " +
+              horiz.toLowerCase() +
+              ", " +
+              vert.toLowerCase() +
+              "."
+          );
+        }
+
+        if (d.occlusion) {
+          const o = d.occlusion.trim();
+          lines.push(
+            "- Occlusion: " +
+              capitalise(o) +
+              (/[.!?]$/.test(o) ? "" : ".")
+          );
+        }
+
+        if (d.tenderness || d.rootBulging) {
+          let line = "- Palpation: ";
+          if (d.tenderness) {
+            const t = d.tenderness === "Tender" ? "tender" : "non-tender";
+            line += t + " on palpation";
+          } else {
+            line += "palpation recorded";
+          }
+          if (d.rootBulging) {
+            const rb = d.rootBulging === "Root bulging present" ? "with root bulging" : "without root bulging";
+            line += " " + rb;
+          }
+          line += ".";
+          lines.push(line);
+        }
+
+        if (d.mobility) {
+          let line = "- Mobility: " + d.mobility.toLowerCase();
+          if (d.mobility === "Increased mobility" && d.mobilityGrade) {
+            line += " (" + d.mobilityGrade + ")";
+          }
+          line += ".";
+          lines.push(line);
+        }
+
+        if (d.alveolus) {
+          lines.push("- Alveolus: " + d.alveolus + ".");
+        }
+
+        if (d.sulcusBleeding) {
+          lines.push("- Sulcus bleed: " + d.sulcusBleeding.toLowerCase() + ".");
+        }
+
+        if (d.percussionTender || d.percussionSound || d.percussionForce) {
+          let line = "- Percussion: ";
+          if (d.percussionTender === "Percussion tenderness present") {
+            line += "tender";
+            if (d.percussionForce) line += " to " + d.percussionForce.toLowerCase();
+          } else if (d.percussionTender === "No percussion tenderness") {
+            line += "non-tender";
+          } else {
+            line += "tested";
+          }
+          if (d.percussionSound) {
+            line += " with " + d.percussionSound.toLowerCase() + " sound";
+          }
+          line += ".";
+          lines.push(line);
+        }
+
+        if (d.additional) {
+          const a = d.additional.trim();
+          lines.push(
+            "- Additional: " +
+              capitalise(a) +
+              (/[.!?]$/.test(a) ? "" : ".")
+          );
+        }
+
+        return lines.join("\n");
+      }
+
+      function updateSummary() {
+        const data = gatherFormData();
+        const teeth = data.teeth || [];
+        const text = teeth.length ? buildSummaryFromData(data) : "";
+
+        if (!text) {
+          summaryEl.textContent =
+            "Select tooth/teeth on the left. After that, trauma fields will appear and a structured description will be generated here.";
+          summaryEl.classList.add("summary-placeholder");
+        } else {
+          summaryEl.textContent = text;
+          summaryEl.classList.remove("summary-placeholder");
+        }
+      }
+
+      function updateModeLabel() {
+        saveBtn.textContent =
+          currentIndex === null ? "Add record" : "Update record";
+      }
+
+      function renderRecordList() {
+        recordListEl.innerHTML = "";
+        if (!records.length) {
+          const p = document.createElement("div");
+          p.className = "summary-placeholder";
+          p.style.fontSize = "0.82rem";
+          p.textContent =
+            "No trauma records stored yet. Add the current record to keep a copy.";
+          recordListEl.appendChild(p);
+          return;
+        }
+
+        records.forEach((rec, idx) => {
+          const card = document.createElement("div");
+          card.className = "lesion-card";
+          if (idx === currentIndex) {
+            card.classList.add("lesion-card--active");
+          }
+
+          const header = document.createElement("div");
+          header.className = "lesion-header";
+
+          const indexSpan = document.createElement("span");
+          indexSpan.className = "lesion-index";
+          indexSpan.textContent = "#" + (idx + 1);
+
+          const siteSpan = document.createElement("span");
+          siteSpan.className = "lesion-site";
+          siteSpan.textContent =
+            (rec.teeth && rec.teeth.length
+              ? "Teeth " + rec.teeth.join(", ")
+              : "Teeth not specified");
+
+          header.appendChild(indexSpan);
+          header.appendChild(siteSpan);
+
+          const snippet = document.createElement("div");
+          snippet.className = "lesion-snippet";
+          const fullSummary = buildSummaryFromData(rec);
+          const firstLine = (fullSummary || "").split("\n")[0] || "";
+          snippet.textContent = firstLine || "(no summary text)";
+
+          card.appendChild(header);
+          card.appendChild(snippet);
+
+          card.addEventListener("click", () => {
+            currentIndex = idx;
+            populateForm(rec);
+            updateSummary();
+            updateModeLabel();
+            renderRecordList();
+          });
+
+          recordListEl.appendChild(card);
+        });
+      }
+
+      function onSaveClick() {
+        const data = gatherFormData();
+        const teeth = data.teeth || [];
+        if (!teeth.length) return;
+
+        const text = buildSummaryFromData(data);
+        if (!text) return;
+
+        if (currentIndex === null) {
+          records.push(data);
+          currentIndex = null;
+          renderRecordList();
+          resetForm();
+          updateSummary();
+        } else {
+          records[currentIndex] = data;
+          renderRecordList();
+        }
+        updateModeLabel();
+      }
+
+      function onNewClick() {
+        currentIndex = null;
+        resetForm();
+        updateSummary();
+        renderRecordList();
+        updateModeLabel();
+      }
+
+      function buildExportMarkdown() {
+        if (!records.length) return "No stored dental–alveolar trauma records to export.";
+
+        const lines = [];
+        lines.push("DENTAL–ALVEOLAR TRAUMA SUMMARY");
+        lines.push("================================");
+
+        records.forEach((d, idx) => {
+          const title = "Record " + (idx + 1);
+          lines.push("");
+          lines.push(title);
+          lines.push("-".repeat(title.length));
+
+          const teethString =
+            d.teeth && d.teeth.length ? d.teeth.join(", ") : "-";
+
+          lines.push("Teeth (FDI)               : " + teethString);
+          lines.push("Craze line                : " + (d.crazeLine || "-"));
+          lines.push("Discontinuity (fracture)  : " + (d.discontinuity || "-"));
+          lines.push("Fracture type(s)          : " + ((d.fractureTypes && d.fractureTypes.join(", ")) || "-"));
+          lines.push("Crown level               : " + (d.crownLevel || "-"));
+          lines.push("Crown-root level          : " + (d.crownRootLevel || "-"));
+          lines.push("Root level                : " + (d.rootLevel || "-"));
+          lines.push("Fracture direction        : " + (d.fractureDirection || "-"));
+          lines.push("Exposing                  : " + (d.exposure || "-"));
+          lines.push("Displacement (horizontal) : " + (d.displacementHorizontal || "-"));
+          lines.push("Displacement (vertical)   : " + (d.displacementVertical || "-"));
+          lines.push("Occlusal disturbance      : " + (d.occlusion || "-"));
+          lines.push("Avulsed                   : " + (d.avulsed || "-"));
+
+          lines.push("");
+          lines.push("PALPATION");
+          lines.push("  Tenderness              : " + (d.tenderness || "-"));
+          lines.push("  Mobility                : " + (d.mobility || "-"));
+          lines.push("  Mobility grade          : " + (d.mobilityGrade || "-"));
+          lines.push("  Alveolus discontinuity  : " + (d.alveolus || "-"));
+          lines.push("  Root bulging            : " + (d.rootBulging || "-"));
+          lines.push("  Sulcus bleeding         : " + (d.sulcusBleeding || "-"));
+
+          lines.push("");
+          lines.push("PERCUSSION");
+          lines.push("  Tenderness              : " + (d.percussionTender || "-"));
+          lines.push("  Tenderness force        : " + (d.percussionForce || "-"));
+          lines.push("  Sound                   : " + (d.percussionSound || "-"));
+
+          lines.push("");
+          lines.push("ADDITIONAL FEATURES");
+          lines.push("  " + (d.additional || "-"));
+
+          lines.push("");
+          lines.push("NARRATIVE (SHORTHAND)");
+          lines.push(buildShorthandFromData(d, idx));
+        });
+
+        return lines.join("\n");
+      }
+
+      function onExportClick() {
+        exportOut.value = buildExportMarkdown();
+        localStorage.setItem('omfs-iadt-export', exportOut.value);
+        exportOut.scrollTop = 0;
+      }
+
+      // Tooth chips (multi-select)
+      toothButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          btn.classList.toggle("tooth-chip--active");
+          updateDynamicLabels();
+          updateFormVisibility();
+          updateSummary();
+        });
+      });
+
+      // Single-choice chip groups
+      document.querySelectorAll(".inline-radio").forEach((group) => {
+        group.addEventListener("click", (e) => {
+          const chip = e.target.closest(".chip");
+          if (!chip) return;
+          const input = chip.querySelector("input");
+          if (!input) return;
+
+          group
+            .querySelectorAll(".chip")
+            .forEach((c) => c.classList.remove("chip--active"));
+          chip.classList.add("chip--active");
+          input.checked = true;
+
+          updateConditionalSections();
+          updateSummary();
+        });
+      });
+
+      // Multi-choice chip groups
+      document.querySelectorAll(".inline-multi").forEach((group) => {
+        group.addEventListener("click", (e) => {
+          const chip = e.target.closest(".chip");
+          if (!chip) return;
+          const input = chip.querySelector("input");
+          if (!input) return;
+          const newState = !input.checked;
+          input.checked = newState;
+          chip.classList.toggle("chip--active", newState);
+          updateConditionalSections();
+          updateSummary();
+        });
+      });
+
+      inputs.forEach((el) => {
+        el.addEventListener("input", updateSummary);
+        el.addEventListener("change", updateSummary);
+      });
+
+      saveBtn.addEventListener("click", onSaveClick);
+      newBtn.addEventListener("click", onNewClick);
+      exportBtn.addEventListener("click", onExportClick);
+
+      // init
+      updateDynamicLabels();
+      updateConditionalSections();
+      updateFormVisibility();
+      updateSummary();
+      updateModeLabel();
+      renderRecordList();
+    })();
+  </script>
+</body>
+</html>

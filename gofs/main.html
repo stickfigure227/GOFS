@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>OMFS Helper · Examination Suite</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #f7f9fb;
+      --card-bg: #ffffff;
+      --border-soft: #dde3ec;
+      --accent: #1f6feb;
+      --accent-soft: #e3edff;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --radius-lg: 18px;
+      --radius-sm: 9px;
+      --shadow-soft: 0 14px 30px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 1.4rem;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont,
+        "SF Pro Text", "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #e3ecff 0, #f7f9fb 45%);
+      color: var(--text-main);
+    }
+
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.75rem;
+      margin-bottom: 1.4rem;
+      flex-wrap: wrap;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.3rem;
+      letter-spacing: 0.04em;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.7rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      gap: 0.25rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 0.9rem 1rem 0.9rem;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      transition: transform 0.08s ease, box-shadow 0.12s ease,
+        border-color 0.12s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 34px rgba(15, 23, 42, 0.16);
+      border-color: var(--accent-soft);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 600;
+    }
+
+    .card-tag {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+    }
+
+    .card-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      min-height: 2.3em;
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.76rem;
+    }
+
+    .status-pill {
+      padding: 0.14rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #d1d5db;
+    }
+
+    .status-dot--ok {
+      background: #16a34a;
+    }
+
+    .status-dot--empty {
+      background: #d1d5db;
+    }
+
+    .status-label {
+      font-size: 0.75rem;
+    }
+
+    .status-sub {
+      font-size: 0.7rem;
+      color: #9ca3af;
+    }
+
+    .card-actions {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 0.4rem;
+      margin-top: 0.2rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: 1px solid transparent;
+      padding: 0.35rem 0.85rem;
+      font-size: 0.8rem;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      transition: background 0.15s ease, border 0.15s ease,
+        transform 0.06s ease, box-shadow 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(31, 111, 235, 0.55);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 9px 20px rgba(31, 111, 235, 0.7);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: var(--text-muted);
+      border-color: #e5e7eb;
+    }
+
+    .btn-secondary:hover {
+      background: #e5e7eb;
+    }
+
+    .footer-note {
+      margin-top: 1.2rem;
+      font-size: 0.72rem;
+      color: #9ca3af;
+      max-width: 620px;
+    }
+
+    @media (max-width: 720px) {
+      body {
+        padding: 1rem;
+      }
+
+      header {
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>OMFS Helper · Examination Suite</h1>
+        <p>Quick launcher for wound, lesion, trauma and TMD examination tools.</p>
+      </div>
+      <div class="pill">
+        <span>OMFS</span>
+        <span>v1.0</span>
+      </div>
+    </header>
+
+    <section class="grid" id="moduleGrid">
+      <!-- Cards are generated by JS -->
+    </section>
+
+    <p class="footer-note">
+      Local data are kept in your browser using <code>localStorage</code>.
+      Clearing browser data or using a different device/browser will remove the stored examinations.
+    </p>
+  </div>
+
+  <script>
+    // Define your modules and the localStorage key where each page
+    // should save its "export / summary". You can make each individual
+    // HTML write to these keys, e.g.:
+    //   localStorage.setItem('omfs-lw-export', exportText);
+    const modules = [
+      {
+        id: 'lw',
+        title: 'Laceration Wound',
+        tag: 'Soft tissue',
+        file: 'lw.html',
+        desc: 'Site, pattern, depth, contamination, numbness, bone fracture.',
+        storageKey: 'omfs-lw-export'
+      },
+      {
+        id: 'aw',
+        title: 'Abrasion Wound',
+        tag: 'Soft tissue',
+        file: 'aw.html',
+        desc: 'Pattern (grazed/scratch), contamination, numbness, remarks.',
+        storageKey: 'omfs-aw-export'
+      },
+      {
+        id: 'mass',
+        title: 'Swelling / Mass',
+        tag: 'Lesion',
+        file: 'mass.html',
+        desc: 'Inspection & palpation of swellings, content, lymph nodes.',
+        storageKey: 'omfs-mass-export'
+      },
+      {
+        id: 'ulcer',
+        title: 'Ulcer Lesion',
+        tag: 'Lesion',
+        file: 'ulcer.html',
+        desc: 'Site, edge, floor, surrounding mucosa, base, depth.',
+        storageKey: 'omfs-ulcer-export'
+      },
+      {
+        id: 'iadt',
+        title: 'Dental–Alveolar Trauma',
+        tag: 'Trauma',
+        file: 'iadt.html',
+        desc: 'FDI site, fracture pattern, displacement, mobility, percussion.',
+        storageKey: 'omfs-iadt-export'
+      },
+      {
+        id: 'tmd',
+        title: 'DC/TMD Examination',
+        tag: 'TMD',
+        file: 'tmd.html',
+        desc: 'Pain, mandibular movements, joint sounds, palpation & diagnosis.',
+        storageKey: 'omfs-tmd-export'
+      }
+    ];
+
+    const grid = document.getElementById('moduleGrid');
+
+    function createModuleCard(mod) {
+      const savedValue = localStorage.getItem(mod.storageKey);
+      const hasSaved = savedValue && savedValue.trim().length > 0;
+
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.dataset.moduleId = mod.id;
+
+      card.innerHTML = `
+        <div class="card-header">
+          <div>
+            <div class="card-title">${mod.title}</div>
+            <div class="card-tag">${mod.tag}</div>
+          </div>
+        </div>
+        <div class="card-desc">${mod.desc}</div>
+        <div class="status-row">
+          <div>
+            <div class="status-pill" data-status-pill>
+              <span class="status-dot ${hasSaved ? 'status-dot--ok' : 'status-dot--empty'}"></span>
+              <span class="status-label">
+                ${hasSaved ? 'Saved data detected' : 'No saved data yet'}
+              </span>
+            </div>
+            <div class="status-sub" data-status-sub>
+              ${hasSaved ? 'Uses localStorage key: ' + mod.storageKey : 'Will be saved when that page writes to localStorage.'}
+            </div>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button type="button" class="btn btn-secondary" data-clear>Clear stored data</button>
+          <button type="button" class="btn btn-primary" data-open>Open</button>
+        </div>
+      `;
+
+      // Open module
+      card.querySelector('[data-open]').addEventListener('click', () => {
+        // Remember last opened module (optional)
+        localStorage.setItem('omfs-last-module', mod.id);
+        window.location.href = mod.file;
+      });
+
+      // Clear storage for that module
+      card.querySelector('[data-clear]').addEventListener('click', () => {
+        const confirmClear = window.confirm(
+          `Clear stored data for "${mod.title}" (localStorage key: ${mod.storageKey})?`
+        );
+        if (!confirmClear) return;
+
+        localStorage.removeItem(mod.storageKey);
+        updateStatus(card, mod);
+      });
+
+      return card;
+    }
+
+    function updateStatus(card, mod) {
+      const savedValue = localStorage.getItem(mod.storageKey);
+      const hasSaved = savedValue && savedValue.trim().length > 0;
+      const pill = card.querySelector('[data-status-pill]');
+      const sub = card.querySelector('[data-status-sub]');
+      const dot = pill.querySelector('.status-dot');
+      const label = pill.querySelector('.status-label');
+
+      dot.className = 'status-dot ' + (hasSaved ? 'status-dot--ok' : 'status-dot--empty');
+      label.textContent = hasSaved ? 'Saved data detected' : 'No saved data yet';
+      sub.textContent = hasSaved
+        ? 'Uses localStorage key: ' + mod.storageKey
+        : 'Will be saved when that page writes to localStorage.';
+    }
+
+    // Build grid
+    modules.forEach(mod => {
+      const card = createModuleCard(mod);
+      grid.appendChild(card);
+    });
+  </script>
+</body>
+</html>

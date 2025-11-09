@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Laceration Wound Examination · OMFS Helper</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #f7f9fb;
+      --card-bg: #ffffff;
+      --border-soft: #dde3ec;
+      --accent: #1f6feb;
+      --accent-soft: #e3edff;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --radius-lg: 18px;
+      --radius-sm: 8px;
+      --shadow-soft: 0 10px 26px rgba(15, 23, 42, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 1.2rem;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #e3ecff 0, #f7f9fb 40%);
+      color: var(--text-main);
+    }
+
+    .app {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 1.4rem;
+      gap: 0.75rem;
+    }
+
+    header h1 {
+      font-size: 1.3rem;
+      margin: 0;
+      letter-spacing: 0.03em;
+    }
+
+    header span {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.8fr) minmax(0, 1.4fr);
+      gap: 1.4rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+      padding: 1.1rem 1.3rem 1rem;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.7rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+    }
+
+    .pill {
+      font-size: 0.7rem;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+    }
+
+    .field {
+      display: grid;
+      grid-template-columns: minmax(140px, 190px) minmax(0, 1fr);
+      column-gap: 0.75rem;
+      align-items: flex-start;
+      font-size: 0.85rem;
+      padding: 0.3rem 0.15rem;
+      border-bottom: 1px dashed #e5e7eb;
+    }
+
+    .field:last-of-type {
+      border-bottom: none;
+    }
+
+    .field label {
+      margin-top: 0.25rem;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .field small {
+      display: block;
+      margin-top: 0.1rem;
+      font-size: 0.7rem;
+      color: #9ca3af;
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+      padding: 0.4rem 0.55rem;
+      font-size: 0.85rem;
+      font-family: inherit;
+      background: #f9fafb;
+      outline: none;
+      transition: border 0.15s ease, box-shadow 0.15s ease,
+        background-color 0.15s ease;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      background: #ffffff;
+      box-shadow: 0 0 0 1px rgba(31, 111, 235, 0.14);
+    }
+
+    textarea {
+      min-height: 52px;
+      resize: vertical;
+    }
+
+    .inline-radio {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.2rem;
+    }
+
+    .chip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.16rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      background: #f9fafb;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s ease, border 0.15s ease, color 0.15s ease;
+    }
+
+    .chip input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .chip.chip--active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.6rem;
+      margin-top: 0.7rem;
+      flex-wrap: wrap;
+    }
+
+    .actions--export {
+      justify-content: flex-start;
+      margin-top: 0.3rem;
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: 1px solid transparent;
+      padding: 0.4rem 0.9rem;
+      font-size: 0.8rem;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: background 0.15s ease, border 0.15s ease,
+        transform 0.06s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(31, 111, 235, 0.45);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 8px 18px rgba(31, 111, 235, 0.55);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: var(--text-muted);
+      border-color: #e5e7eb;
+    }
+
+    .btn-secondary:hover {
+      background: #e5e7eb;
+    }
+
+    .summary-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.6rem;
+      gap: 0.5rem;
+    }
+
+    .summary-header h2 {
+      font-size: 0.95rem;
+      margin: 0;
+    }
+
+    .badge-soft {
+      font-size: 0.7rem;
+      padding: 0.14rem 0.55rem;
+      border-radius: 999px;
+      background: #eef1f6;
+      color: var(--text-muted);
+    }
+
+    #summaryText {
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: var(--text-main);
+      white-space: pre-line;
+      border-radius: 10px;
+      padding: 0.45rem 0.55rem;
+      background: #f9fafb;
+      border: 1px dashed #e5e7eb;
+      min-height: 72px;
+    }
+
+    .summary-placeholder {
+      color: var(--text-muted);
+    }
+
+    .summary-section-label {
+      margin-top: 0.7rem;
+      margin-bottom: 0.25rem;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #9ca3af;
+    }
+
+    .lesion-list {
+      max-height: 220px;
+      overflow: auto;
+      padding-right: 0.2rem;
+    }
+
+    .lesion-card {
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      padding: 0.45rem 0.55rem;
+      margin-bottom: 0.4rem;
+      background: #f9fafb;
+      cursor: pointer;
+      transition: border 0.15s ease, background 0.15s ease,
+        box-shadow 0.15s ease, transform 0.06s ease;
+    }
+
+    .lesion-card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .lesion-card--active {
+      border-color: var(--accent);
+      background: #e8f0ff;
+      box-shadow: 0 4px 12px rgba(31, 111, 235, 0.25);
+    }
+
+    .lesion-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.4rem;
+      align-items: baseline;
+      margin-bottom: 0.2rem;
+    }
+
+    .lesion-index {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .lesion-site {
+      flex: 1;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #111827;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .lesion-snippet {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .export-box {
+      width: 100%;
+      margin-top: 0.4rem;
+      border-radius: 10px;
+      border: 1px dashed #d1d5db;
+      background: #f9fafb;
+      padding: 0.45rem 0.55rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+        "Liberation Mono", "Courier New", monospace;
+      font-size: 0.78rem;
+      min-height: 96px;
+      resize: vertical;
+    }
+
+    .footer-note {
+      margin-top: 0.7rem;
+      font-size: 0.7rem;
+      color: #9ca3af;
+      border-top: 1px dashed #e5e7eb;
+      padding-top: 0.4rem;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      body {
+        padding: 0.9rem;
+      }
+
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .card {
+        padding: 0.9rem;
+      }
+
+      .field {
+        grid-template-columns: 1fr;
+        row-gap: 0.2rem;
+      }
+
+      .lesion-list {
+        max-height: 180px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Laceration Wound Examination (L/W)</h1>
+      <span>Tabulated inputs · multiple wounds · markdown export</span>
+    </header>
+
+    <main class="layout">
+      <!-- LEFT: FORM -->
+      <section class="card">
+        <div class="section-title">
+          <span class="pill">Inspection</span>
+          <span>Site · Size · Pattern · Depth</span>
+        </div>
+
+        <div class="field">
+          <label for="site">
+            Site &amp; side
+            <small>e.g. “Right upper lip, vermilion border”</small>
+          </label>
+          <input type="text" id="site" class="exam-input" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label for="size">
+            Size
+            <small>e.g. “2.5 cm; 0.3 cm gap at rest”</small>
+          </label>
+          <input type="text" id="size" class="exam-input" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label>Shape / pattern</label>
+          <div class="inline-radio">
+            <label class="chip">
+              <input type="radio" name="shape" value="Linear" class="exam-input" />
+              Linear
+            </label>
+            <label class="chip">
+              <input type="radio" name="shape" value="Jagged" class="exam-input" />
+              Jagged
+            </label>
+            <label class="chip">
+              <input type="radio" name="shape" value="Degloving" class="exam-input" />
+              Degloving
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>
+            Orientation
+            <small>RSTL = relaxed skin tension lines (skin crease direction)</small>
+          </label>
+          <div class="inline-radio">
+            <label class="chip">
+              <input
+                type="radio"
+                name="orientation"
+                value="Horizontally oriented"
+                class="exam-input"
+              />
+              Horizontal
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="orientation"
+                value="Vertically oriented"
+                class="exam-input"
+              />
+              Vertical
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="orientation"
+                value="Obliquely oriented"
+                class="exam-input"
+              />
+              Oblique
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="orientation"
+                value="Along relaxed skin tension lines"
+                class="exam-input"
+              />
+              Along RSTL
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="orientation"
+                value="Across relaxed skin tension lines"
+                class="exam-input"
+              />
+              Across RSTL
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Depth (deepest structure)</label>
+          <div class="inline-radio">
+            <label class="chip">
+              <input type="radio" name="depth" value="Skin only" class="exam-input" />
+              Skin only
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="depth"
+                value="Skin and subcutaneous tissue"
+                class="exam-input"
+              />
+              Skin + subcut
+            </label>
+            <label class="chip">
+              <input type="radio" name="depth" value="Up to muscle" class="exam-input" />
+              Muscle
+            </label>
+            <label class="chip">
+              <input type="radio" name="depth" value="Involving bone" class="exam-input" />
+              Bone
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="depth"
+                value="Through and through"
+                class="exam-input"
+              />
+              Through &amp; through
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Contamination</label>
+          <div class="inline-radio">
+            <label class="chip">
+              <input
+                type="radio"
+                name="contamination"
+                value="Clean wound"
+                class="exam-input"
+              />
+              Clean
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="contamination"
+                value="Road-gravel contamination"
+                class="exam-input"
+              />
+              Road-gravel
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="contamination"
+                value="Glass or other foreign body visible"
+                class="exam-input"
+              />
+              Glass / FB
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="contamination"
+                value="Blood clot filling wound"
+                class="exam-input"
+              />
+              Blood clot
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="contamination"
+                value="Other contamination"
+                class="exam-input"
+              />
+              Other
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Tissue loss</label>
+          <div class="inline-radio">
+            <label class="chip">
+              <input
+                type="radio"
+                name="tissueLoss"
+                value="No significant tissue loss"
+                class="exam-input"
+              />
+              None
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="tissueLoss"
+                value="Minimal tissue loss"
+                class="exam-input"
+              />
+              Minimal
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="tissueLoss"
+                value="Moderate tissue loss"
+                class="exam-input"
+              />
+              Moderate
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="tissueLoss"
+                value="Gross tissue loss"
+                class="exam-input"
+              />
+              Gross
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="specialStructures">
+            Involved special structures
+            <small>vermilion, eyelid margin, canaliculus, nerve, duct, tendon, etc.</small>
+          </label>
+          <textarea id="specialStructures" class="exam-input"></textarea>
+        </div>
+
+        <div class="field">
+          <label>Bleeding / haematoma</label>
+          <div class="inline-radio">
+            <label class="chip">
+              <input
+                type="radio"
+                name="bleeding"
+                value="No active bleeding"
+                class="exam-input"
+              />
+              None
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="bleeding"
+                value="Oozing controlled bleeding"
+                class="exam-input"
+              />
+              Oozing
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="bleeding"
+                value="Active bleeding"
+                class="exam-input"
+              />
+              Active
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="bleeding"
+                value="Haematoma present"
+                class="exam-input"
+              />
+              Haematoma
+            </label>
+          </div>
+        </div>
+
+        <div class="section-title" style="margin-top: 0.9rem;">
+          <span class="pill">Palpation</span>
+          <span>Tenderness · Numbness · Fracture</span>
+        </div>
+
+        <div class="field">
+          <label>Tenderness</label>
+          <div class="inline-radio">
+            <label class="chip">
+              <input
+                type="radio"
+                name="tenderness"
+                value="Non-tender"
+                class="exam-input"
+              />
+              Absent
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="tenderness"
+                value="Tender"
+                class="exam-input"
+              />
+              Present
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Numbness / altered sensation</label>
+          <div class="inline-radio">
+            <label class="chip">
+              <input
+                type="radio"
+                name="numbness"
+                value="No numbness or altered sensation reported"
+                class="exam-input"
+              />
+              Absent
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="numbness"
+                value="Numbness or altered sensation present in distribution of nearby nerve"
+                class="exam-input"
+              />
+              Present
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Associated bone fracture</label>
+          <div class="inline-radio">
+            <label class="chip">
+              <input
+                type="radio"
+                name="fracture"
+                value="No associated bone fracture"
+                class="exam-input"
+              />
+              No
+            </label>
+            <label class="chip">
+              <input
+                type="radio"
+                name="fracture"
+                value="Associated bone fracture present / suspected"
+                class="exam-input"
+              />
+              Yes / suspected
+            </label>
+          </div>
+        </div>
+
+        <div class="section-title" style="margin-top: 0.9rem;">
+          <span class="pill">Additional</span>
+          <span>Remarks</span>
+        </div>
+
+        <div class="field">
+          <label for="notes">
+            Additional remarks
+            <small>optional</small>
+          </label>
+          <textarea
+            id="notes"
+            class="exam-input"
+            placeholder="Any extra detail that doesn’t fit above…"
+          ></textarea>
+        </div>
+
+        <div class="actions">
+          <button id="newLesion" type="button" class="btn btn-secondary">
+            New wound
+          </button>
+          <button id="saveLesion" type="button" class="btn btn-primary">
+            Add wound
+          </button>
+        </div>
+      </section>
+
+      <!-- RIGHT: SUMMARY + LIST + EXPORT -->
+      <section class="card">
+        <div class="summary-header">
+          <h2>Current laceration · structured text</h2>
+          <span class="badge-soft">Live preview · copy into notes</span>
+        </div>
+        <div id="summaryText" class="summary-placeholder">
+          Start filling the table on the left. A structured laceration wound
+          description for the current case will appear here.
+        </div>
+
+        <div class="summary-section-label">Stored wounds</div>
+        <div id="lesionList" class="lesion-list"></div>
+
+        <div class="summary-section-label">Export</div>
+        <div class="actions actions--export">
+          <button id="exportMarkdown" type="button" class="btn btn-secondary">
+            Generate Markdown / ASCII
+          </button>
+        </div>
+        <textarea
+          id="exportOutput"
+          class="export-box"
+          readonly
+          placeholder="Exported markdown/ascii (all stored laceration wounds) will appear here for copy/paste."
+        ></textarea>
+
+        <div class="footer-note">
+          Tip: click a stored wound to load it back for editing. “Add wound”
+          will save a new record (or update if editing). Export gives a
+          markdown/ascii summary of all stored wounds.
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const summaryEl = document.getElementById("summaryText");
+      const lesionListEl = document.getElementById("lesionList");
+      const saveBtn = document.getElementById("saveLesion");
+      const newBtn = document.getElementById("newLesion");
+      const exportBtn = document.getElementById("exportMarkdown");
+      const exportOut = document.getElementById("exportOutput");
+      const inputs = document.querySelectorAll(".exam-input");
+
+      let lesions = [];
+      let currentIndex = null;
+
+      const saved = localStorage.getItem("omfs-lw-export"); // change key per file
+      if (saved) exportOut.value = saved;
+
+
+      function capitalise(str) {
+        if (!str) return "";
+        return str.charAt(0).toUpperCase() + str.slice(1);
+      }
+
+      function getVal(id) {
+        const el = document.getElementById(id);
+        if (!el) return "";
+        return (el.value || "").trim();
+      }
+
+      function setVal(id, value) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.value = value || "";
+      }
+
+      function getRadioValue(name) {
+        const el = document.querySelector('input[name="' + name + '"]:checked');
+        return el ? el.value.trim() : "";
+      }
+
+      function setRadioGroupValue(name, value) {
+        const radios = document.querySelectorAll('input[name="' + name + '"]');
+        radios.forEach((radio) => {
+          const chip = radio.closest(".chip");
+          if (radio.value === value) {
+            radio.checked = true;
+            if (chip) chip.classList.add("chip--active");
+          } else {
+            radio.checked = false;
+            if (chip) chip.classList.remove("chip--active");
+          }
+        });
+      }
+
+      function clearGroup(name) {
+        setRadioGroupValue(name, "");
+      }
+
+      function gatherFormData() {
+        return {
+          site: getVal("site"),
+          size: getVal("size"),
+          shape: getRadioValue("shape"),
+          orientation: getRadioValue("orientation"),
+          depth: getRadioValue("depth"),
+          contamination: getRadioValue("contamination"),
+          tissueLoss: getRadioValue("tissueLoss"),
+          specialStructures: getVal("specialStructures"),
+          bleeding: getRadioValue("bleeding"),
+          tenderness: getRadioValue("tenderness"),
+          numbness: getRadioValue("numbness"),
+          fracture: getRadioValue("fracture"),
+          notes: getVal("notes"),
+        };
+      }
+
+      function populateForm(d) {
+        setVal("site", d.site);
+        setVal("size", d.size);
+        setRadioGroupValue("shape", d.shape);
+        setRadioGroupValue("orientation", d.orientation);
+        setRadioGroupValue("depth", d.depth);
+        setRadioGroupValue("contamination", d.contamination);
+        setRadioGroupValue("tissueLoss", d.tissueLoss);
+        setVal("specialStructures", d.specialStructures);
+        setRadioGroupValue("bleeding", d.bleeding);
+        setRadioGroupValue("tenderness", d.tenderness);
+        setRadioGroupValue("numbness", d.numbness);
+        setRadioGroupValue("fracture", d.fracture);
+        setVal("notes", d.notes);
+      }
+
+      function resetForm() {
+        document
+          .querySelectorAll("input.exam-input[type='text']")
+          .forEach((el) => (el.value = ""));
+        document
+          .querySelectorAll("textarea.exam-input")
+          .forEach((el) => (el.value = ""));
+        [
+          "shape",
+          "orientation",
+          "depth",
+          "contamination",
+          "tissueLoss",
+          "bleeding",
+          "tenderness",
+          "numbness",
+          "fracture",
+        ].forEach(clearGroup);
+      }
+
+      function buildSummaryFromData(d) {
+        const values = Object.values(d || {});
+        const hasAny = values.some((v) => v && v.toString().trim() !== "");
+        if (!hasAny) return "";
+
+        const lines = [];
+
+        // Opening description
+        const firstParts = [];
+        firstParts.push("A");
+        if (d.size) firstParts.push(d.size);
+        if (d.shape) firstParts.push(d.shape.toLowerCase());
+        firstParts.push("laceration");
+        if (d.site) firstParts.push("at " + d.site);
+        let firstSentence = firstParts.join(" ").trim();
+        if (firstSentence && !firstSentence.endsWith(".")) {
+          firstSentence += ".";
+        }
+        if (firstSentence) lines.push(firstSentence);
+
+        // Depth / orientation
+        const secondParts = [];
+        if (d.depth) secondParts.push(d.depth.toLowerCase());
+        if (d.orientation) secondParts.push(d.orientation.toLowerCase());
+        if (secondParts.length) {
+          lines.push(
+            "The wound is " + secondParts.join(", ") + "."
+          );
+        }
+
+        // Contamination / tissue loss
+        const contamParts = [];
+        if (d.contamination) contamParts.push(d.contamination.toLowerCase());
+        if (d.tissueLoss) contamParts.push(d.tissueLoss.toLowerCase());
+        if (contamParts.length) {
+          lines.push(
+            "Contamination / tissue loss: " +
+              capitalise(contamParts.join("; ")) +
+              "."
+          );
+        }
+
+        if (d.specialStructures) {
+          const s = d.specialStructures.trim();
+          lines.push(
+            "Involved special structures: " +
+              capitalise(s) +
+              (/[.!?]$/.test(s) ? "" : ".")
+          );
+        }
+
+        if (d.bleeding) {
+          lines.push("Bleeding / haematoma: " + d.bleeding + ".");
+        }
+
+        // Palpation
+        const palpLines = [];
+        if (d.tenderness)
+          palpLines.push("Tenderness: " + d.tenderness + ".");
+        if (d.numbness)
+          palpLines.push("Numbness: " + d.numbness + ".");
+        if (d.fracture)
+          palpLines.push("Associated fracture: " + d.fracture + ".");
+
+        if (palpLines.length) {
+          lines.push("");
+          lines.push("Palpation / neurology:");
+          palpLines.forEach((l) => lines.push("• " + l));
+        }
+
+        // Additional remarks
+        if (d.notes) {
+          const n = d.notes.trim();
+          lines.push("");
+          lines.push("Additional remarks:");
+          lines.push(
+            capitalise(n) + (/[.!?]$/.test(n) ? "" : ".")
+          );
+        }
+
+        return lines.join("\n");
+      }
+
+      function updateSummary() {
+        const data = gatherFormData();
+        const text = buildSummaryFromData(data);
+
+        if (!text) {
+          summaryEl.textContent =
+            "Start filling the table on the left. A structured laceration wound description for the current case will appear here.";
+          summaryEl.classList.add("summary-placeholder");
+        } else {
+          summaryEl.textContent = text;
+          summaryEl.classList.remove("summary-placeholder");
+        }
+      }
+
+      function updateModeLabel() {
+        saveBtn.textContent =
+          currentIndex === null ? "Add wound" : "Update wound";
+      }
+
+      function renderLesionList() {
+        lesionListEl.innerHTML = "";
+        if (!lesions.length) {
+          const p = document.createElement("div");
+          p.className = "summary-placeholder";
+          p.style.fontSize = "0.82rem";
+          p.textContent =
+            "No wounds stored yet. Add the current wound to keep a copy.";
+          lesionListEl.appendChild(p);
+          return;
+        }
+
+        lesions.forEach((lesion, idx) => {
+          const card = document.createElement("div");
+          card.className = "lesion-card";
+          if (idx === currentIndex) {
+            card.classList.add("lesion-card--active");
+          }
+
+          const header = document.createElement("div");
+          header.className = "lesion-header";
+
+          const indexSpan = document.createElement("span");
+          indexSpan.className = "lesion-index";
+          indexSpan.textContent = "#" + (idx + 1);
+
+          const siteSpan = document.createElement("span");
+          siteSpan.className = "lesion-site";
+          siteSpan.textContent = lesion.site || "Site not specified";
+
+          header.appendChild(indexSpan);
+          header.appendChild(siteSpan);
+
+          const snippet = document.createElement("div");
+          snippet.className = "lesion-snippet";
+          const fullSummary = buildSummaryFromData(lesion);
+          const firstLine = (fullSummary || "").split("\n")[0] || "";
+          snippet.textContent = firstLine || "(no summary text)";
+
+          card.appendChild(header);
+          card.appendChild(snippet);
+
+          card.addEventListener("click", () => {
+            currentIndex = idx;
+            populateForm(lesion);
+            updateSummary();
+            updateModeLabel();
+            renderLesionList();
+          });
+
+          lesionListEl.appendChild(card);
+        });
+      }
+
+      function onSaveClick() {
+        const data = gatherFormData();
+        const text = buildSummaryFromData(data);
+        if (!text) return;
+
+        if (currentIndex === null) {
+          lesions.push(data);
+          currentIndex = null;
+          renderLesionList();
+          resetForm();
+          updateSummary();
+        } else {
+          lesions[currentIndex] = data;
+          renderLesionList();
+        }
+        updateModeLabel();
+      }
+
+      function onNewClick() {
+        currentIndex = null;
+        resetForm();
+        updateSummary();
+        renderLesionList();
+        updateModeLabel();
+      }
+
+      function buildExportMarkdown() {
+        if (!lesions.length) return "No stored laceration wounds to export.";
+
+        const lines = [];
+        lines.push("LACERATION WOUND SUMMARY");
+        lines.push("========================");
+
+        lesions.forEach((d, idx) => {
+          const title = "Wound " + (idx + 1);
+          lines.push("");
+          lines.push(title);
+          lines.push("-".repeat(title.length));
+
+          lines.push("1. INSPECTION");
+          lines.push("   Site & side          : " + (d.site || "-"));
+          lines.push("   Size                 : " + (d.size || "-"));
+          lines.push("   Shape / pattern      : " + (d.shape || "-"));
+          lines.push("   Orientation          : " + (d.orientation || "-"));
+          lines.push("   Depth (deepest)      : " + (d.depth || "-"));
+          lines.push("   Contamination        : " + (d.contamination || "-"));
+          lines.push("   Tissue loss          : " + (d.tissueLoss || "-"));
+          lines.push(
+            "   Special structures   : " + (d.specialStructures || "-")
+          );
+          lines.push("   Bleeding / haematoma : " + (d.bleeding || "-"));
+
+          lines.push("");
+          lines.push("2. PALPATION / NEUROLOGY");
+          lines.push("   Tenderness           : " + (d.tenderness || "-"));
+          lines.push("   Numbness             : " + (d.numbness || "-"));
+          lines.push("   Bone fracture assoc. : " + (d.fracture || "-"));
+
+          lines.push("");
+          lines.push("3. ADDITIONAL");
+          lines.push("   Additional remarks   : " + (d.notes || "-"));
+        });
+
+        return lines.join("\n");
+      }
+
+      function onExportClick() {
+        exportOut.value = buildExportMarkdown();
+        localStorage.setItem('omfs-lw-export', exportOut.value);
+        exportOut.scrollTop = 0;
+      }
+
+      // Chip behaviour (single-choice groups)
+      document.querySelectorAll(".inline-radio").forEach((group) => {
+        group.addEventListener("click", (e) => {
+          const chip = e.target.closest(".chip");
+          if (!chip) return;
+          const input = chip.querySelector("input");
+          if (!input) return;
+
+          group
+            .querySelectorAll(".chip")
+            .forEach((c) => c.classList.remove("chip--active"));
+          chip.classList.add("chip--active");
+          input.checked = true;
+
+          updateSummary();
+        });
+      });
+
+      inputs.forEach((el) => {
+        el.addEventListener("input", updateSummary);
+        el.addEventListener("change", updateSummary);
+      });
+
+      saveBtn.addEventListener("click", onSaveClick);
+      newBtn.addEventListener("click", onNewClick);
+      exportBtn.addEventListener("click", onExportClick);
+
+      updateSummary();
+      updateModeLabel();
+      renderLesionList();
+    })();
+  </script>
+</body>
+</html>
